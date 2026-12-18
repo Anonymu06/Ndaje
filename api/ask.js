@@ -34,6 +34,7 @@ const meetingSchema = obj({
 });
 
 const documentSchemas = {
+  direct: obj({ reponses: list(obj({ dot_id: str, message: str })) }),
   word: obj({ title: str, subtitle: str, sections: list(obj({
     heading: str, paragraphs: list(str), bullets: list(str), rows: list(list(str))
   }, ["heading"])) }, ["title", "sections"]),
