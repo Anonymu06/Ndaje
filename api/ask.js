@@ -75,8 +75,8 @@ export default async function handler(req, res) {
     }
     const quotaHit = last?.status === 429 || /quota|rate.?limit|resource_exhausted/i.test(last?.text || "");
     const friendly = quotaHit
-      ? "Le quota gratuit de Gemini est temporairement atteint sur les modèles disponibles. Ta réunion est conservée ; tu peux réessayer après la remise à zéro du quota."
-      : "Le service Gemini est momentanément indisponible. Ta réunion est conservée ; réessaie dans un instant.";
+      ? "Le quota gratuit de Gemini est temporairement atteint sur les modèles disponibles. La réunion reste ouverte dans cette fenêtre ; réessaie après la remise à zéro du quota."
+      : "Le service Gemini est momentanément indisponible. La réunion reste ouverte dans cette fenêtre ; réessaie dans un instant.";
     return fail(res, last?.status || 502, quotaHit ? "QUOTA" : "UPSTREAM", friendly);
   } catch (err) {
     const aborted = err && err.name === "AbortError";
