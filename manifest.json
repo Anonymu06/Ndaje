@@ -1,19 +1,44 @@
 {
-  "name": "DOTS",
-  "short_name": "DOTS",
-  "description": "Comité décisionnel, arbitrage factuel, suivi d'engagements et PV Word.",
+  "name": "Ndaje",
+  "short_name": "Ndaje",
+  "description": "Réunions assistées par l’IA, avec les Dots.",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "lang": "fr",
   "display": "standalone",
-  "background_color": "#060810",
-  "theme_color": "#060810",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
