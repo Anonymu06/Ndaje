@@ -1,4 +1,4 @@
-const CACHE_NAME = "dots-pwa-v5";
+const CACHE_NAME = "ndaje-pwa-v6";
 const CORE_ASSETS = [
   "./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png",
   "./tailwind.css", "./vendor/supabase.js",
