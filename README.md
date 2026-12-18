@@ -1,4 +1,4 @@
-# DOTS — Déploiement GitHub & Vercel
+# Ndaje — Déploiement GitHub & Vercel
 
 ## Structure à pousser à la racine du dépôt
 ```
@@ -22,7 +22,13 @@ supabase_setup.sql
 4. Active la confirmation d'email dans Supabase Auth (le partage se base sur l'email du compte).
 
 ## Mettre à jour une installation existante
-Le cache du service worker passe en `dots-pwa-v5` : au prochain chargement, recharge deux fois la page (ou désinstalle puis réinstalle la PWA sur le téléphone).
+Le cache PWA utilise la version `ndaje-pwa-v6`. Si une ancienne version reste affichée après la mise à jour, ferme puis rouvre l’application.
+
+## Personnalité visuelle
+L’identité de Ndaje utilise un emblème robot/orbite, des avatars distincts pour les Dots et une interface sombre aux accents cyan et violets.
+
+## Feuille de route
+Les tâches préalables à la commercialisation sont suivies dans [ROADMAP.md](./ROADMAP.md).
 
 ## Modifier le design
 Le CSS est compilé (`tailwind.css`). Si tu ajoutes de nouvelles classes Tailwind dans `index.html` : `npm install` puis `npm run css`, et pousse le `tailwind.css` régénéré.
