@@ -283,7 +283,6 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label for="missionInput" class="text-xs text-slate-400">Thème / Objectif de réunion</label>
-            <button id="voiceMissionBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 cursor-pointer">Dicter</button>
           </div>
           <textarea id="missionInput" rows="3" placeholder="Écris le nouveau thème de réunion ou ta décision à arbitrer..." class="w-full rounded-xl bg-[#050811] border border-slate-800 focus:border-sky-500 p-3 text-sm text-slate-100 placeholder-slate-500 leading-relaxed resize-y outline-none transition"></textarea>
         </div>
@@ -356,7 +355,6 @@
               <span class="px-2 py-0.5 rounded-md bg-indigo-500 text-white text-[11px] font-bold uppercase">Pause</span>
               <h3 class="text-sm font-semibold text-indigo-100">Informations manquantes avant de trancher</h3>
             </div>
-            <button id="voiceMissingBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-indigo-200 border border-indigo-500/40 cursor-pointer">Dicter</button>
           </div>
           <ul id="missingQuestionsList" class="space-y-1.5 text-xs sm:text-sm text-indigo-100 list-disc pl-5 mb-3"></ul>
           <textarea id="missingReplyInput" rows="4" placeholder="Écris tes précisions ici..." class="w-full rounded-xl bg-[#050811] border border-indigo-400/60 focus:border-indigo-300 p-3 text-sm text-white placeholder-slate-400 leading-relaxed resize-y outline-none"></textarea>
@@ -1423,14 +1421,16 @@
     document.addEventListener("click", (e) => { const p = document.getElementById("sessionMenuPopover"); if (!p.classList.contains("hidden") && !p.contains(e.target)) closeSessionMenu(); });
 
     const sidebarEl = document.getElementById("studioSidebar"), sidebarBackdrop = document.getElementById("sidebarBackdrop"), tasksModal = document.getElementById("tasksCenterModal");
+    let sidebarPinned = false;
     const openSidebar = () => { sidebarEl.classList.add("is-open"); sidebarBackdrop.classList.remove("hidden"); };
-    const closeSidebar = () => { closeSessionMenu(); sidebarEl.classList.remove("is-open"); sidebarBackdrop.classList.add("hidden"); };
+    const closeSidebar = () => { sidebarPinned = false; closeSessionMenu(); sidebarEl.classList.remove("is-open"); sidebarBackdrop.classList.add("hidden"); };
     const openTasksCenterModal = () => { renderCommitmentsModal(); tasksModal.classList.remove("hidden"); };
     const closeTasksCenterModal = () => tasksModal.classList.add("hidden");
     const goToNewMeetingTheme = () => { activeShareRole = "owner"; activeSharedMeetingId = null; applySharedRolePermissions(); clearAllTimers(); closeSidebar(); closeTasksCenterModal(); currentSession = { sessionId: null, title: "", pinned: false, mission: "", dots: [], durationMinutes: 0, mode: "with_user", currentPhase: 0, transcript: [], missingQuestions: [], finalDecision: "", deliverable: "", actions: [], failedPhaseNote: null }; document.getElementById("missionInput").value = ""; document.getElementById("debateLogFeed").innerHTML = `<p class="text-xs text-slate-500 italic p-2">Écris ton nouveau thème de réunion ci-dessous.</p>`; document.getElementById("syntheseContainer").innerHTML = `<p class="text-slate-400 italic">La décision tranchée apparaîtra ici.</p>`; document.getElementById("deliverableBox").classList.add("hidden"); document.getElementById("chronoLabel").textContent = "Nouvelle réunion"; document.getElementById("missionInput").focus(); };
 
-    sidebarEl.addEventListener("mouseenter", () => { if (window.matchMedia("(min-width: 768px)").matches && !sidebarEl.classList.contains("is-open")) openSidebar(); });
-    document.getElementById("openSidebarBtnCollapsed").onclick = (e) => { e.stopPropagation(); openSidebar(); };
+    sidebarEl.addEventListener("mouseenter", () => { if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) openSidebar(); });
+    sidebarEl.addEventListener("mouseleave", () => { if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) closeSidebar(); });
+    document.getElementById("openSidebarBtnCollapsed").onclick = (e) => { e.stopPropagation(); sidebarPinned = true; openSidebar(); };
     document.getElementById("closeSidebarBtn").onclick = (e) => { e.stopPropagation(); closeSidebar(); };
     sidebarBackdrop.onclick = closeSidebar;
     document.getElementById("toggleSearchBarBtn").onclick = () => document.getElementById("sidebarSearchWrap").classList.toggle("hidden");
@@ -1508,6 +1508,9 @@
     document.getElementById("sbForceSyncBtn").onclick = () => pullAndMergeFromSupabase(true);
     document.getElementById("sbSignOutBtn").onclick = async () => { if (supabaseClient) await supabaseClient.auth.signOut(); showToast("Déconnecté."); };
 
+    document.getElementById("missionInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); launchCommitteeSession({ isReflective: true }); } });
+    document.getElementById("missingReplyInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("submitMissingReplyBtn").click(); } });
+    document.getElementById("directReplyInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("sendDirectReplyBtn").click(); } });
     document.getElementById("startReflectiveBtn").onclick = () => launchCommitteeSession({ isReflective: true });
     document.getElementById("startDirectBtn").onclick = () => launchCommitteeSession({ isReflective: false });
     document.getElementById("resumePhaseBtn").onclick = () => executePhase(currentSession.currentPhase || 1, currentSession.failedPhaseNote || "", true);
