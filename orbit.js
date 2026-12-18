@@ -74,7 +74,31 @@
     svg.innerHTML='<g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+motifs[item.i]+'</g>';
     mark.appendChild(svg);return mark;
   }
-  const makeIcon=dot=>iconForKey(resolve(dot).key);
+  const badgeColors=[
+    ["#608cff","#4551ed"],["#19c6e7","#2486ed"],["#18c8a0","#079b83"],
+    ["#d94af1","#ae29d7"],["#ffb32a","#f27712"],["#a580f5","#7152da"],
+    ["#ff798b","#d94d73"],["#55b7ff","#2375d6"]
+  ];
+  function initials(name) {
+    const parts=String(name||"Dot").trim().split(/\s+/).filter(Boolean);
+    const letters=parts.length>1?Array.from(parts[0])[0]+Array.from(parts[1])[0]:Array.from(parts[0]||"Dot").slice(0,2).join("");
+    return letters.toLocaleUpperCase("fr");
+  }
+  function makeIcon(dot) {
+    const mark=el("span","orbit-mark orbit-badge");
+    const name=String(dot?.name||"Dot");
+    let hash=0;for(const ch of norm(name))hash=(hash*31+ch.codePointAt(0))>>>0;
+    const familiar={cheikh:0,souleymane:1,awa:2,mariama:3,moussa:4,aminata:5,ousmane:6,fatou:7};
+    const colors=badgeColors[familiar[norm(name)] ?? hash%badgeColors.length];
+    mark.style.setProperty("--badge-start",colors[0]);mark.style.setProperty("--badge-end",colors[1]);
+    if(dot?.iconMode==="manual" && byKey.has(dot.iconKey)){
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      svg.setAttribute("viewBox","0 0 48 48");svg.setAttribute("aria-hidden","true");
+      svg.innerHTML='<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'+motifs[byKey.get(dot.iconKey).i]+'</g>';
+      mark.appendChild(svg);
+    } else mark.textContent=initials(name);
+    mark.setAttribute("aria-hidden","true");return mark;
+  }
   let picker={iconMode:"auto",iconKey:""};
   function pickerValue(){return {...picker};}
   function pickerContext() {
@@ -86,7 +110,7 @@
     const dot=pickerContext(), recs=suggestions(dot), selected=resolve(dot);
     const auto=document.getElementById("dotIconAuto"), status=document.getElementById("dotIconStatus");
     auto.setAttribute("aria-pressed",String(picker.iconMode==="auto"));
-    status.textContent=(picker.iconMode==="auto"?"Automatique · ":"Choisie · ")+selected.label;
+    status.textContent=picker.iconMode==="auto"?"Initiales · "+initials(document.getElementById("dotEditName")?.value):"Icône choisie · "+selected.label;
     function choice(item) {
       const b=el("button","dot-icon-choice");b.type="button";b.dataset.iconKey=item.key;
       b.setAttribute("aria-pressed",String(picker.iconMode==="manual" && picker.iconKey===item.key));
@@ -144,7 +168,7 @@
     return true;
   }
   const geometryCache=new Map();
-  function geometry(count,width) {
+  function overflowGeometry(count,width) {
     const cacheKey=count+":"+width;if(geometryCache.has(cacheKey))return geometryCache.get(cacheKey);
     const compact=width<380,rx=Math.max(42,width/2-(compact?42:58)),spacing=Math.min(compact?87:120,rx*1.4);
     const gapX=spacing+12,gapY=spacing+6,minX=compact?65:94,minY=compact?75:88;
@@ -166,6 +190,20 @@
     const result={height,rings,cx:width/2,cy:height/2};
     if(geometryCache.size>=24)geometryCache.delete(geometryCache.keys().next().value);
     geometryCache.set(cacheKey,result);return result;
+  }
+  function geometry(count,width) {
+    const compact=width<380,outer=Math.min(240,width/2-(compact?27:45));
+    const inner=outer*.61,spacing=compact?57:82;
+    const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
+    if(inner<58 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
+    const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
+      point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
+    const innerCount=Math.min(capacity(inner),Math.max(0,Math.ceil(count*.6)));
+    const assignedInner=Math.max(innerCount,count-capacity(outer));
+    const height=Math.max(340,Math.ceil(outer*2+90));
+    return {height,cx:width/2,cy:height/2,rings:[
+      circle(inner,assignedInner),circle(outer,count-assignedInner)
+    ]};
   }
   let openSeat=null,lastData=null,lastWidth=0,observer=null,frame=0,lastTime=0,travel=0,userPaused=false,alertCount=0;
   function setAlertCount(n) {
@@ -192,16 +230,23 @@
     layer.replaceChildren();layer.style.height=g.height+"px";
     const art=svgEl("svg",{viewBox:"0 0 "+width+" "+g.height,class:"orbit-lines","aria-hidden":"true"});
     g.rings.forEach((r,i)=>{
-      const cls=i?"orbit-line inner":"orbit-line";
+      const cls=i===g.rings.length-1?"orbit-line outer":"orbit-line inner";
       art.appendChild(r.round?svgEl("rect",{x:g.cx-r.rx,y:g.cy-r.ry,width:2*r.rx,height:2*r.ry,rx:Math.min(r.rx,r.ry),class:cls}):svgEl("ellipse",{cx:g.cx,cy:g.cy,rx:r.rx,ry:r.ry,class:cls}));
-      for(let n=0;n<24;n++){const [x,y]=r.point(n/24);art.appendChild(svgEl("circle",{cx:g.cx+x,cy:g.cy+y,r:n%4===0?1.6:.9,class:"orbit-tick"}));}
     });
+    // A fixed field of small points keeps the background calm while the Dots move.
+    let seed=71;
+    const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+    for(let n=0;n<38;n++){
+      const a=random()*2*Math.PI,rad=(.35+random()*.72)*Math.min(width/2-12,g.height/2-12);
+      art.appendChild(svgEl("circle",{cx:g.cx+Math.cos(a)*rad,cy:g.cy+Math.sin(a)*rad,
+        r:.8+random()*2.1,fill:n%3===0?"#32a6d7":"#7786d8",opacity:.19+random()*.39}));
+    }
     layer.appendChild(art);
     const core=el("div","orbit-core"),title=el("strong","","Ndaje"),pill=el("span","orbit-alert-count","0 alerte");
     pill.id="blockingCountPill";pill.setAttribute("aria-live","polite");
     const count=dots.length?alertCount:0;
     pill.dataset.count=String(count);pill.textContent=count+" alerte"+(count>1?"s":"");
-    core.append(pill,title);layer.appendChild(core);
+    core.append(title,pill);layer.appendChild(core);
     const seats=new Map(), movers=[];
     let idx=0;
     for(let ri=0;ri<g.rings.length && idx<dots.length;ri++){
