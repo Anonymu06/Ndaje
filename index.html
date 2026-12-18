@@ -410,7 +410,7 @@
         <button id="closeSettingsModalBtn" type="button" class="text-slate-400 hover:text-white text-lg cursor-pointer">×</button>
       </div>
       <div class="flex gap-1.5 bg-[#050811] p-1 rounded-xl border border-slate-800 text-xs">
-        <button data-tab="tabAccess" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500/20 text-sky-200 font-semibold cursor-pointer">Compte</button>
+        <button data-tab="tabAccess" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Contexte</button>
         <button data-tab="tabExport" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Données &amp; ZIP</button>
       </div>
       <div id="tabAccess" class="settings-pane space-y-3">
@@ -424,7 +424,7 @@
           </div>
         </div>
       </div>
-      <div id="tabCloud" class="settings-pane hidden space-y-3">
+      <div id="tabCloud" class="settings-pane space-y-3">
         <div class="space-y-1.5">
           <label for="customDisplayNameInput" class="block text-xs font-medium text-slate-200">Nom affiché (libre)</label>
           <div class="flex gap-2">
@@ -1455,7 +1455,7 @@
         btn.classList.toggle("font-medium", !active);
       });
     }
-    function openSettingsModal(tabId = "tabAccess") {
+    function openSettingsModal(tabId = "tabCloud") {
       closeSidebar();
       document.getElementById("accessCodeInput").value = localStorage.getItem(ACCESS_CODE_STORAGE) || "";
       document.getElementById("customDisplayNameInput").value = getCustomDisplayName();
