@@ -65,9 +65,15 @@
           kind === "word" ? "Rédige le contenu intégral, structuré en sections pertinentes. Ajoute tableaux et listes lorsque cela améliore la lecture." : "",
           "Réponds uniquement avec un objet JSON valide de cette forme : " + formats[kind].shape
         ].filter(Boolean).join("\n\n");
-        const spec = await bridge.ask(prompt);
+        const spec = await bridge.ask(prompt, kind);
         const key = kind === "word" ? "sections" : kind === "excel" ? "sheets" : "slides";
-        if (!spec || !Array.isArray(spec[key]) || !spec[key].length || !spec.title) throw new Error("Le contenu reçu est incomplet.");
+        if (!spec || !Array.isArray(spec[key]) || !spec[key].length || typeof spec.title !== "string" || !spec.title.trim())
+          throw new Error("Le contenu reçu est incomplet.");
+        if (kind === "powerpoint" && spec.slides.some(s => !s || !String(s.title || "").trim() || !Array.isArray(s.bullets) || !s.bullets.length))
+          throw new Error("Une diapositive est incomplète. Précise la demande puis réessaie.");
+        if (kind === "word" && spec.sections.some(s => !s || !String(s.heading || "").trim() ||
+            ![s.paragraphs, s.bullets, s.rows].some(v => Array.isArray(v) && v.length)))
+          throw new Error("Une section Word est vide. Précise la demande puis réessaie.");
         if (JSON.stringify(spec).length > 180000) throw new Error("Le livrable reçu est trop volumineux.");
         try {
           await bridge.save({ kind, spec }, request, withContext, sessionId);
