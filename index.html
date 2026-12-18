@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#060810">
+  <meta name="theme-color" content="#070b14">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -199,7 +199,7 @@
       </div>
 
       <div class="space-y-1.5">
-        <label for="sharePermissionSelect" class="block text-xs text-slate-300">Niveau d'accès (vérifié côté serveur)</label>
+        <label for="sharePermissionSelect" class="block text-xs text-slate-300">Niveau d’accès</label>
         <select id="sharePermissionSelect" class="w-full rounded-xl bg-[#050811] border border-slate-700 p-2.5 text-xs text-white outline-none focus:border-sky-500">
           <option value="editor">Peut consulter et participer</option>
           <option value="viewer">Peut seulement consulter</option>
@@ -216,7 +216,7 @@
           Copier le lien
         </button>
         <button id="grantShareAccessBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer">
-          Partager et copier le lien
+          Créer et copier le lien
         </button>
       </div>
     </div>
@@ -284,13 +284,13 @@
       <section id="missionSectionCard" class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 sm:gap-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
           <div class="flex items-center gap-2">
-            <h2 class="text-sm font-bold text-white">Mission &amp; Séance</h2>
+            <h2 class="text-sm font-bold text-white">Préparer un Ndaje</h2>
             <span id="sharedRoleBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/40 font-semibold"></span>
           </div>
           <div class="flex items-center gap-2.5 sm:gap-3 text-xs">
             <label class="inline-flex items-center gap-1.5 text-sky-300 cursor-pointer select-none">
               <input id="autoSelectToggle" type="checkbox" checked="" class="rounded bg-slate-900 border-slate-700 text-sky-500">
-              <span>Intervenants recommandés</span>
+              <span>Choix automatique des Dots</span>
             </label>
             <button id="btnAllDots" type="button" class="px-1.5 py-0.5 text-slate-400 hover:text-white cursor-pointer">Tout le monde</button>
             <button id="btnClearDots" type="button" class="px-1.5 py-0.5 text-slate-400 hover:text-white cursor-pointer">Personne</button>
@@ -301,38 +301,41 @@
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="missionInput" class="text-xs text-slate-400">Thème / Objectif de réunion</label>
+            <label for="missionInput" class="text-xs text-slate-400">Sujet de la réunion</label>
           </div>
-          <textarea id="missionInput" rows="3" placeholder="Écris le nouveau thème de réunion ou ta décision à arbitrer..." class="w-full rounded-xl bg-[#050811] border border-slate-800 focus:border-sky-500 p-3 text-sm text-slate-100 placeholder-slate-500 leading-relaxed resize-y outline-none transition"></textarea>
+          <textarea id="missionInput" rows="3" placeholder="De quoi veux-tu parler ?" class="w-full rounded-xl bg-[#050811] border border-slate-800 focus:border-sky-500 p-3 text-sm text-slate-100 placeholder-slate-500 leading-relaxed resize-y outline-none transition"></textarea>
         </div>
 
-        <div class="grid grid-cols-1 gap-3">
-          <div>
-            <label for="presenceSelect" class="block text-xs text-slate-400 mb-1.5">Si une information manque</label>
-            <select id="presenceSelect" class="w-full rounded-xl bg-[#050811] border border-slate-800 p-2.5 text-xs sm:text-sm text-slate-100 outline-none focus:border-sky-500">
-              <option value="with_user" selected="">Me demander avant de continuer</option>
-              <option value="autonomous">Continuer sans pause</option>
-            </select>
+        <details class="rounded-xl border border-slate-800/90 bg-[#080e19]/75 px-3 py-2.5">
+          <summary class="cursor-pointer select-none text-xs font-semibold text-slate-300">Options de la réunion <span class="ml-1 text-[10px] font-normal text-slate-500">facultatif</span></summary>
+          <div class="mt-3 space-y-3">
+            <div>
+              <label for="presenceSelect" class="block text-xs text-slate-400 mb-1.5">Si une information manque</label>
+              <select id="presenceSelect" class="w-full rounded-xl bg-[#050811] border border-slate-800 p-2.5 text-xs sm:text-sm text-slate-100 outline-none focus:border-sky-500">
+                <option value="with_user" selected="">Me demander avant de continuer</option>
+                <option value="autonomous">Continuer sans pause</option>
+              </select>
+            </div>
+            <div class="rounded-xl border border-dashed border-slate-700/80 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-400">Ajouter des documents à analyser</span>
+                <label class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 cursor-pointer shrink-0">
+                  + Ajouter
+                  <input id="fileUploadInput" type="file" multiple="" accept=".pdf,.docx,.pptx,.txt,.csv,.json,.md" class="hidden">
+                </label>
+              </div>
+              <p class="mt-1 text-[10px] text-slate-500">Le texte extrait est transmis avec ta demande à l’IA.</p>
+              <div id="attachedDocsList" class="mt-2 flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
-        </div>
-
-        <div class="rounded-xl bg-[#050811]/90 border border-dashed border-slate-700/80 p-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs text-slate-400">Documents (PDF, Word, PPT, CSV, TXT)</span>
-            <label class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 cursor-pointer shrink-0">
-              + Joindre
-              <input id="fileUploadInput" type="file" multiple="" accept=".pdf,.docx,.pptx,.txt,.csv,.json,.md" class="hidden">
-            </label>
-          </div>
-          <div id="attachedDocsList" class="mt-2 flex flex-wrap gap-1.5"></div>
-        </div>
+        </details>
 
         <div class="flex flex-col gap-2.5 pt-1">
           <button id="startReflectiveBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-600/25 transition cursor-pointer">
-            Lancer un Ndaje complet
+            Lancer le Ndaje
           </button>
           <button id="startDirectBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 font-medium text-xs border border-slate-800 transition cursor-pointer">
-            Réponse rapide (un tour)
+            Réponse rapide · une synthèse
           </button>
         </div>
       </section>
@@ -631,10 +634,10 @@
       const badge = document.getElementById("sharedRoleBadge");
       const isViewer = activeShareRole === "viewer";
       if (isViewer) {
-        badge.textContent = "Observateur (lecture seule)";
+        badge.textContent = "Lecture seule";
         badge.classList.remove("hidden");
       } else if (activeShareRole === "editor" && activeSharedMeetingId) {
-        badge.textContent = "Éditeur (partagé)";
+        badge.textContent = "Peut participer";
         badge.classList.remove("hidden");
       } else {
         badge.classList.add("hidden");
@@ -1334,7 +1337,7 @@
       shareTargetSession = sessionObj;
       document.getElementById("shareSessionTitleLabel").textContent = sessionObj.title || summarizeMeetingTitle(sessionObj.sujet || "");
       document.getElementById("shareInviteEmailInput").value = "";
-      document.getElementById("sharePermissionSelect").value = "editor";
+      document.getElementById("sharePermissionSelect").value = "viewer";
       document.getElementById("shareLinkOutput").value = `${window.location.origin}${window.location.pathname}?meeting=${encodeURIComponent(sessionObj.id)}`;
       document.getElementById("shareSessionModal").classList.remove("hidden");
     }
