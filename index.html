@@ -214,6 +214,7 @@
   </style>
   <link rel="stylesheet" href="./workspace.css">
   <script src="./deliverables.js"></script>
+  <script src="./orbit.js"></script>
   <script src="./workspace-tools.js"></script>
 </head>
 <body class="bg-[#060810]">
@@ -573,7 +574,7 @@
   <div id="dotsManagerModal" class="ndaje-modal hidden" role="dialog" aria-modal="true" aria-labelledby="dotsManagerTitle">
     <div class="ndaje-manager-card">
       <header class="ndaje-manager-head">
-        <div><p class="ndaje-eyebrow">TA CONSTELLATION</p><h2 id="dotsManagerTitle">Atelier des Dots</h2><p>Imagine des voix à ta façon. Leurs portraits sont des signatures abstraites, sans rôle prédéfini.</p></div>
+        <div><p class="ndaje-eyebrow">TA CONSTELLATION</p><h2 id="dotsManagerTitle">Atelier des Dots</h2><p>Personnalise les compétences, le comportement et l’icône de chaque Dot.</p></div>
         <button id="closeDotsManagerBtn" type="button" class="ndaje-icon-close" aria-label="Fermer">×</button>
       </header>
       <div class="ndaje-manager-content">
@@ -589,6 +590,14 @@
             <div><label for="dotEditName">Nom</label><input id="dotEditName" maxlength="48" placeholder="Ex. Mariama" autocomplete="off"></div>
             <div><label for="dotEditSkills">Compétences et sujets maîtrisés</label><textarea id="dotEditSkills" rows="3" maxlength="500" placeholder="Ex. marketing, budget, logistique..."></textarea><small>Ces mots aident Ndaje à choisir les Dots pertinents.</small></div>
             <div><label for="dotEditPersona">Comportement pendant la réunion</label><textarea id="dotEditPersona" rows="5" maxlength="1200" placeholder="Ex. challenge mes idées avec tact, demande des chiffres et propose des étapes réalistes."></textarea><small>Décris sa façon de réfléchir, ses questions et son ton.</small></div>
+            <fieldset class="dot-icon-picker">
+              <legend>Icône du Dot</legend>
+              <p id="dotIconStatus" class="dot-icon-status" aria-live="polite"></p>
+              <button id="dotIconAuto" type="button" class="dot-icon-auto" aria-pressed="true">Choisir automatiquement selon les compétences</button>
+              <p class="dot-icon-caption">Suggestions liées aux compétences</p>
+              <div id="dotIconSuggestions" class="dot-icon-grid"></div>
+              <details class="dot-icon-all"><summary>Voir toutes les icônes</summary><div id="dotIconChoices" class="dot-icon-grid"></div></details>
+            </fieldset>
             <div class="ndaje-editor-actions">
               <button id="removeDotBtn" type="button" class="ndaje-remove-dot">Retirer de ma constellation</button>
               <button id="saveDotBtn" type="button" class="ndaje-save-dot">Enregistrer ce Dot</button>
@@ -719,6 +728,8 @@
         grad: raw.grad || "from-indigo-500 to-teal-500",
         role: skills || "Compétences à définir",
         skills: skills || "Compétences à définir",
+        iconMode: raw.iconMode === "manual" && NdajeOrbit.isIconKey(raw.iconKey) ? "manual" : "auto",
+        iconKey: raw.iconMode === "manual" && NdajeOrbit.isIconKey(raw.iconKey) ? raw.iconKey : "",
         persona: String(raw.persona || "Tu apportes un regard distinct, poses les questions utiles et aides à répondre concrètement au sujet.").trim().slice(0, 1200),
         keywords: words
       };
@@ -1344,9 +1355,7 @@
       const openBlocks = interventions.filter((i) => i.bloque).length;
       const pill = document.getElementById("blockingCountPill");
       pill.textContent = openBlocks > 0 ? `${openBlocks} alerte${openBlocks > 1 ? "s" : ""}` : "0 alerte";
-      pill.className = openBlocks > 0
-        ? "text-[10px] font-semibold text-rose-100 bg-rose-600/90 px-2 py-0.5 rounded-full mt-1 whitespace-nowrap"
-        : "text-[10px] font-semibold text-emerald-100 bg-emerald-600/80 px-2 py-0.5 rounded-full mt-1 whitespace-nowrap";
+      NdajeOrbit.setAlertCount(openBlocks);
     }
 
     function renderFinalSynthese(result) {
@@ -1434,6 +1443,7 @@
       document.getElementById("resumePhaseBtn").classList.add("hidden");
       const activeDotsMeta = DOTS_META.filter((d) => currentSession.dots.includes(d.id));
       activeDotsMeta.forEach((d) => { avatarVisualStates[d.id] = { speaking: true, blocked: false }; });
+      NdajeOrbit.setAlertCount(0);
       renderChipsAndNodes();
       const docsBlock = attachedDocs.map((d) => `--- DOCUMENT : ${d.name} (${d.type}) ---\n${d.excerpt}`).join("\n\n");
       const recentLog = currentSession.transcript.slice(-12).map((t) => `${t.speaker}: ${t.message}`).join("\n");
@@ -1586,7 +1596,7 @@
         const item = document.createElement("button");
         item.type = "button";
         item.className = "ndaje-roster-item" + (dot.id === editingDotId ? " is-selected" : "");
-        const mark = document.createElement("span"); mark.className = "ndaje-roster-item-mark"; mark.innerHTML = dotAvatarMarkup(dot);
+        const mark = document.createElement("span"); mark.className = "ndaje-roster-item-mark"; mark.appendChild(NdajeOrbit.makeIcon(dot));
         const copy = document.createElement("span"); copy.className = "ndaje-roster-item-copy";
         const name = document.createElement("strong"); name.textContent = dot.name;
         const skill = document.createElement("small"); skill.textContent = dot.skills || dot.role;
@@ -1610,6 +1620,7 @@
       document.getElementById("dotEditName").value = current.name;
       document.getElementById("dotEditSkills").value = current.skills || current.role || "";
       document.getElementById("dotEditPersona").value = current.persona || "";
+      NdajeOrbit.setIconPicker(current);
     }
 
     async function saveCurrentDot() {
@@ -1618,11 +1629,13 @@
       const name = document.getElementById("dotEditName").value.trim();
       const skills = document.getElementById("dotEditSkills").value.trim();
       const persona = document.getElementById("dotEditPersona").value.trim();
+      const icon = NdajeOrbit.pickerValue();
       if (!name) { showToast("Donne un nom à ce Dot avant de l'enregistrer."); return false; }
       if (!persona) { showToast("Décris au moins en une phrase le comportement de ce Dot."); return false; }
       const nextSkills = skills || "Compétences à définir";
-      if (DOTS_META[index].name === name && DOTS_META[index].skills === nextSkills && DOTS_META[index].persona === persona) return true;
-      const updated = normalizeDotDefinition({ ...DOTS_META[index], name, skills: nextSkills, role: nextSkills, persona }, index);
+      if (DOTS_META[index].name === name && DOTS_META[index].skills === nextSkills && DOTS_META[index].persona === persona &&
+          DOTS_META[index].iconMode === icon.iconMode && DOTS_META[index].iconKey === icon.iconKey) return true;
+      const updated = normalizeDotDefinition({ ...DOTS_META[index], name, skills: nextSkills, role: nextSkills, persona, ...icon }, index);
       DOTS_META = DOTS_META.map((dot, i) => i === index ? updated : dot);
       appState.dotRoster = { updatedAt: new Date().toISOString(), dots: DOTS_META.map((d) => ({ ...d })) };
       await saveAppState(true);
@@ -2000,6 +2013,7 @@
       if (e.target.id === "dotsManagerModal" && await saveCurrentDot()) e.currentTarget.classList.add("hidden");
     });
     document.getElementById("addDotBtn").onclick = addNewDot;
+    ["dotEditSkills", "dotEditPersona"].forEach((id) => document.getElementById(id).addEventListener("input", NdajeOrbit.refreshIconPicker));
     document.getElementById("saveDotBtn").onclick = saveCurrentDot;
     document.getElementById("removeDotBtn").onclick = removeCurrentDot;
     document.getElementById("resetDotsBtn").onclick = resetDotRoster;
