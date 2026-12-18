@@ -58,20 +58,21 @@ returns text language sql security definer stable set search_path = public as $$
   limit 1
 $$;
 
-revoke all on function public.dots_is_meeting_owner(text) from public;
-revoke all on function public.dots_meeting_role(text) from public;
+revoke all on function public.dots_is_meeting_owner(text) from public, anon;
+revoke all on function public.dots_meeting_role(text) from public, anon;
 grant execute on function public.dots_is_meeting_owner(text) to authenticated;
 grant execute on function public.dots_meeting_role(text) to authenticated;
 
 -- 4. Le propriétaire d'une réunion ne peut plus être changé par un éditeur ------------
 create or replace function public.dots_lock_owner()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $
 begin
   if new.owner_id <> old.owner_id then
     raise exception 'owner_id est immuable';
   end if;
   return new;
-end $$;
+end $;
+revoke all on function public.dots_lock_owner() from public, anon, authenticated;
 
 drop trigger if exists dots_lock_owner on public.dots_shared_meetings;
 create trigger dots_lock_owner before update on public.dots_shared_meetings
