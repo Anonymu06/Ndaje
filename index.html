@@ -1528,7 +1528,9 @@
       const persona = document.getElementById("dotEditPersona").value.trim();
       if (!name) { showToast("Donne un nom à ce Dot avant de l'enregistrer."); return false; }
       if (!persona) { showToast("Décris au moins en une phrase le comportement de ce Dot."); return false; }
-      const updated = normalizeDotDefinition({ ...DOTS_META[index], name, skills: skills || "Compétences à définir", role: skills || "Compétences à définir", persona }, index);
+      const nextSkills = skills || "Compétences à définir";
+      if (DOTS_META[index].name === name && DOTS_META[index].skills === nextSkills && DOTS_META[index].persona === persona) return true;
+      const updated = normalizeDotDefinition({ ...DOTS_META[index], name, skills: nextSkills, role: nextSkills, persona }, index);
       DOTS_META = DOTS_META.map((dot, i) => i === index ? updated : dot);
       appState.dotRoster = { updatedAt: new Date().toISOString(), dots: DOTS_META.map((d) => ({ ...d })) };
       await saveAppState(true);
