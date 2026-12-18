@@ -50,7 +50,7 @@ export default async function handler(req, res) {
   if (serialized.length > 400_000) return fail(res, 413, "TOO_LARGE", "Requête trop volumineuse");
 
   // Le modèle léger est prioritaire pour préserver le quota gratuit ; Flash sert de secours.
-  const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 55_000);
