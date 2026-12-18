@@ -132,6 +132,10 @@
     .dots-sidebar { background:linear-gradient(180deg,#292638,#201f2c) !important;border-color:rgba(255,255,255,.09) !important;box-shadow:5px 0 26px rgba(45,39,50,.08); }
     .ndaje-brandmark { filter:drop-shadow(0 0 9px rgba(120,201,189,.18));transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s ease; }
     .ndaje-brandmark:hover { transform:rotate(-8deg) scale(1.08);filter:drop-shadow(0 0 14px rgba(239,144,113,.3)); }
+    .ndaje-dot-chip { background:#fffdf8 !important;border:1px solid #ded8cd !important;color:#787481 !important;box-shadow:0 2px 5px rgba(53,45,38,.035); }
+    .ndaje-dot-chip:hover { background:#f2eee7 !important;border-color:#c8beb0 !important; }
+    .ndaje-dot-chip.is-active { background:#e2eee8 !important;border-color:#a9c9b8 !important;color:#356257 !important;box-shadow:inset 0 1px rgba(255,255,255,.8),0 3px 9px rgba(47,95,78,.08); }
+    .ndaje-dot-chip.is-active:hover { background:#d7e8df !important; }
     .ndaje-roster-entry { display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.65rem .75rem;border:1px solid #e4ddd0;border-radius:15px;background:linear-gradient(100deg,#f8f3e9,#f4f4ee); }
     .ndaje-roster-entry span { display:flex;flex-direction:column;gap:.15rem; }
     .ndaje-roster-entry strong { color:#48445a;font-size:.72rem; }
@@ -1458,7 +1462,7 @@
       DOTS_META.forEach((dot) => {
         const active = selectedDotIds.includes(dot.id);
         const btn = document.createElement("button"); btn.type = "button";
-        btn.className = `px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${active ? "bg-sky-500/20 border-sky-400/60 text-sky-100" : "bg-[#050811] border-slate-800 text-slate-400 hover:border-slate-700"}`;
+        btn.className = `ndaje-dot-chip ${active ? "is-active" : ""} px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer`;
         btn.textContent = `${active ? "●" : "○"} ${dot.name}`; btn.title = dot.role; btn.setAttribute("aria-pressed", String(active));
         btn.onclick = () => { userManuallyEditedDots = true; selectedDotIds = active ? selectedDotIds.filter((id) => id !== dot.id) : [...selectedDotIds, dot.id]; renderChipsAndNodes(); };
         chipsArea.appendChild(btn);
@@ -1586,7 +1590,7 @@
         if (!orbitPaused) { angleInner += 0.0045; angleOuter -= 0.0032; }
         const pos = (list, rad, base) => list.forEach((d, idx) => { const el = nodeElements.get(d.id); if (!el) return; const th = base + (idx / (list.length || 1)) * Math.PI * 2; el.style.left = `${cx + Math.cos(th) * rad}px`; el.style.top = `${cy + Math.sin(th) * rad}px`; });
         pos(DOTS_META.filter((d) => selectedDotIds.includes(d.id) && d.ring === 1), rInner, angleInner);
-        pos(DOTS_META.filter((d) => selectedDotIds.includes(d.id) && d.ring === 2), rOuter, angleOuter);
+        pos(DOTS_META.filter((d) => selectedDotIds.includes(d.id) && d.ring === 2), rOuter, angleOuter + Math.PI / 5);
       }
       requestAnimationFrame(animateOrbitFrame);
     }
