@@ -282,3 +282,12 @@ main [class~="text-[11px]"] { font-size:.76rem; }
   #orbitStage .orbit-core { gap:3px; }
   #orbitStage #blockingCountPill { padding:2px 6px !important; }
 }
+
+/* A smaller meeting dial leaves more room for the workspace. */
+#orbitStage .orbit-core { width:clamp(64px,18%,100px); }
+#orbitStage .ndaje-seat { --badge-size:46px;gap:6px; }
+#orbitStage .orbit-name { font-size:12px;padding:4px 8px; }
+@media (max-width:640px) {
+  #orbitStage .ndaje-seat { --badge-size:36px;gap:4px; }
+  #orbitStage .orbit-name { font-size:10px;padding:3px 6px; }
+}
