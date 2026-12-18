@@ -117,6 +117,7 @@
       box-shadow:0 0 42px rgba(239,144,113,.26),0 0 80px rgba(105,80,168,.18),inset 0 0 20px rgba(255,255,255,.28);
     }
     .radar-wave,.radar-wave-delay { border-color:rgba(120,201,189,.42) !important; }
+    @media (max-width:640px) { #orbitStage { height:300px !important; } }
     .ndaje-dot-avatar {
       width:50px !important;height:50px !important;padding:3px;
       border-radius:18px !important;
@@ -1323,9 +1324,9 @@
         const w = stage.clientWidth, h = stage.clientHeight;
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         const ctx = canvas.getContext("2d"); ctx.clearRect(0, 0, w, h);
-        const cx = w / 2, cy = h / 2, maxR = Math.min(w, h) * 0.41, rInner = maxR * 0.62, rOuter = maxR * 1.02;
-        ctx.strokeStyle = "rgba(99,102,241,0.25)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, rInner, 0, Math.PI * 2); ctx.stroke();
-        ctx.save(); ctx.strokeStyle = "rgba(56,189,248,0.25)"; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(cx, cy, rOuter, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        const cx = w / 2, cy = h / 2, maxR = Math.min(w, h) * 0.41, rInner = maxR * 0.78, rOuter = maxR * 0.95;
+        ctx.strokeStyle = "rgba(239,144,113,0.24)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, rInner, 0, Math.PI * 2); ctx.stroke();
+        ctx.save(); ctx.strokeStyle = "rgba(120,201,189,0.31)"; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(cx, cy, rOuter, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         particles.forEach((p) => { if (!orbitPaused) p.a += p.speed; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(cx + Math.cos(p.a) * (p.r * (maxR / 165)), cy + Math.sin(p.a) * (p.r * (maxR / 165)), p.size, 0, Math.PI * 2); ctx.fill(); });
         if (!orbitPaused) { angleInner += 0.0045; angleOuter -= 0.0032; }
         const pos = (list, rad, base) => list.forEach((d, idx) => { const el = nodeElements.get(d.id); if (!el) return; const th = base + (idx / (list.length || 1)) * Math.PI * 2; el.style.left = `${cx + Math.cos(th) * rad}px`; el.style.top = `${cy + Math.sin(th) * rad}px`; });
