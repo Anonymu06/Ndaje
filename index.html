@@ -593,7 +593,7 @@
             <fieldset class="dot-icon-picker">
               <legend>Icône du Dot</legend>
               <p id="dotIconStatus" class="dot-icon-status" aria-live="polite"></p>
-              <button id="dotIconAuto" type="button" class="dot-icon-auto" aria-pressed="true">Choisir automatiquement selon les compétences</button>
+              <button id="dotIconAuto" type="button" class="dot-icon-auto" aria-pressed="true">Afficher les initiales du nom</button>
               <p class="dot-icon-caption">Suggestions liées aux compétences</p>
               <div id="dotIconSuggestions" class="dot-icon-grid"></div>
               <details class="dot-icon-all"><summary>Voir toutes les icônes</summary><div id="dotIconChoices" class="dot-icon-grid"></div></details>
@@ -2013,7 +2013,7 @@
       if (e.target.id === "dotsManagerModal" && await saveCurrentDot()) e.currentTarget.classList.add("hidden");
     });
     document.getElementById("addDotBtn").onclick = addNewDot;
-    ["dotEditSkills", "dotEditPersona"].forEach((id) => document.getElementById(id).addEventListener("input", NdajeOrbit.refreshIconPicker));
+    ["dotEditName", "dotEditSkills", "dotEditPersona"].forEach((id) => document.getElementById(id).addEventListener("input", NdajeOrbit.refreshIconPicker));
     document.getElementById("saveDotBtn").onclick = saveCurrentDot;
     document.getElementById("removeDotBtn").onclick = removeCurrentDot;
     document.getElementById("resetDotsBtn").onclick = resetDotRoster;
