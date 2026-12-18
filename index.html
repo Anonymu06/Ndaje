@@ -1103,7 +1103,7 @@
             const code = data?.error?.code || "";
             lastErr = data?.error?.message || `Erreur ${res.status} : ${rawBody || res.statusText}`;
             const transient = [429, 500, 502, 503, 504].includes(res.status) && !["CONFIG", "AUTH", "QUOTA"].includes(code);
-            if (!transient || attempt === MAX_ATTEMPTS) throw Object.assign(new Error(lastErr), { fatal: true });
+            if (!transient || attempt === MAX_ATTEMPTS) throw Object.assign(new Error(lastErr), { fatal: true, code });
             await sleep(2000 * attempt);
             continue;
           }
@@ -1206,6 +1206,7 @@
       clearAllTimers();
       document.getElementById("missingInfoDock").classList.add("hidden");
       document.getElementById("resumePhaseBtn").classList.add("hidden");
+      document.getElementById("resumePhaseBtn").textContent = "Continuer la réunion";
       document.getElementById("debateLogFeed").innerHTML = "";
       const durationMinutes = 0;
       const mode = document.getElementById("presenceSelect").value;
@@ -1262,9 +1263,12 @@
       } catch (err) {
         activeDotsMeta.forEach((d) => { avatarVisualStates[d.id] = { speaking: false, blocked: false }; });
         renderChipsAndNodes();
-        document.getElementById("chronoLabel").textContent = "Interruption réseau / API";
-        document.getElementById("resumePhaseBtn").classList.remove("hidden");
-        appendDebateMessage({ speaker: "Système", tag: "Erreur", blocked: true, message: err.message });
+        const quotaReached = err.code === "QUOTA";
+        document.getElementById("chronoLabel").textContent = quotaReached ? "Quota Gemini atteint" : "Interruption réseau / API";
+        const retryBtn = document.getElementById("resumePhaseBtn");
+        retryBtn.textContent = quotaReached ? "Réessayer plus tard" : "Continuer la réunion";
+        retryBtn.classList.remove("hidden");
+        appendDebateMessage({ speaker: "Système", tag: quotaReached ? "Quota gratuit atteint" : "Erreur", blocked: true, message: err.message });
       }
     }
 
