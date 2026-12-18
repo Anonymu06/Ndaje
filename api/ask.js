@@ -49,13 +49,14 @@ export default async function handler(req, res) {
   const serialized = JSON.stringify(payload);
   if (serialized.length > 400_000) return fail(res, 413, "TOO_LARGE", "Requête trop volumineuse");
 
-  // Choix automatique : Gemini 3.8 Flash, puis 3.5 Flash-Lite en secours.
-  const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  // Le modèle léger est prioritaire pour préserver le quota gratuit ; Flash sert de secours.
+  const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 55_000);
   try {
     let last = null;
+    const failedModels = [];
     for (const model of models) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const upstream = await fetch(url, {
@@ -65,12 +66,20 @@ export default async function handler(req, res) {
         signal: ctrl.signal
       });
       const text = await upstream.text();
+      if (upstream.ok) {
+        res.status(upstream.status).setHeader("Content-Type", "application/json; charset=utf-8");
+        return res.send(text);
+      }
       last = { status: upstream.status, text };
-      if ([404, 429, 500, 503].includes(upstream.status) && models.length > 1) continue; // indisponible ou limité : essaie le modèle suivant
+      failedModels.push(model);
+      if ([404, 429, 500, 503].includes(upstream.status)) continue;
       break;
     }
-    res.status(last.status).setHeader("Content-Type", "application/json; charset=utf-8");
-    return res.send(last.text);
+    const quotaHit = last?.status === 429 || /quota|rate.?limit|resource_exhausted/i.test(last?.text || "");
+    const friendly = quotaHit
+      ? "Le quota gratuit de Gemini est temporairement atteint sur les modèles disponibles. Ta réunion est conservée ; tu peux réessayer après la remise à zéro du quota."
+      : "Le service Gemini est momentanément indisponible. Ta réunion est conservée ; réessaie dans un instant.";
+    return fail(res, last?.status || 502, quotaHit ? "QUOTA" : "UPSTREAM", friendly);
   } catch (err) {
     const aborted = err && err.name === "AbortError";
     return fail(res, aborted ? 504 : 502, "UPSTREAM", aborted ? "Délai dépassé côté Gemini" : "Erreur proxy Gemini");
