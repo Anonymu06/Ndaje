@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   const gc = input.generationConfig || {};
   payload.generationConfig = {
     responseMimeType: gc.responseMimeType === "application/json" ? "application/json" : "text/plain",
-    maxOutputTokens: Math.min(Number(gc.maxOutputTokens) || 4096, 8192),
+    maxOutputTokens: Math.min(Number(gc.maxOutputTokens) || 4096, 12288),
     temperature: Math.min(Math.max(Number(gc.temperature) || 0.65, 0), 1.5)
   };
   const serialized = JSON.stringify(payload);
