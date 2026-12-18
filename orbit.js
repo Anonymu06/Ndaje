@@ -108,8 +108,10 @@
     const suggested=document.getElementById("dotIconSuggestions"), all=document.getElementById("dotIconChoices");
     if(!suggested||!all)return;
     const dot=pickerContext(), recs=suggestions(dot), selected=resolve(dot);
-    const auto=document.getElementById("dotIconAuto"), status=document.getElementById("dotIconStatus");
+    const status=document.getElementById("dotIconStatus");
+    const auto=el("button","dot-icon-choice");auto.type="button";auto.id="dotIconAuto";
     auto.setAttribute("aria-pressed",String(picker.iconMode==="auto"));
+    auto.append(makeIcon({name:document.getElementById("dotEditName")?.value,iconMode:"auto"}),el("span","","Par défaut"));
     status.textContent=picker.iconMode==="auto"?"Initiales · "+initials(document.getElementById("dotEditName")?.value):"Icône choisie · "+selected.label;
     function choice(item) {
       const b=el("button","dot-icon-choice");b.type="button";b.dataset.iconKey=item.key;
@@ -119,8 +121,8 @@
         if(group)document.getElementById(group)?.querySelector('[data-icon-key="'+item.key+'"]')?.focus();};
       return b;
     }
-    suggested.replaceChildren(...recs.map(choice));all.replaceChildren(...catalogue.map(choice));
-    auto.onclick=()=>{picker={iconMode:"auto",iconKey:""};refreshIconPicker();auto.focus();};
+    suggested.replaceChildren(auto,...recs.map(choice));all.replaceChildren(...catalogue.map(choice));
+    auto.onclick=()=>{picker={iconMode:"auto",iconKey:""};refreshIconPicker();document.getElementById("dotIconAuto")?.focus();};
   }
   function setIconPicker(dot) {
     picker=dot?.iconMode==="manual" && byKey.has(dot.iconKey) ? {iconMode:"manual",iconKey:dot.iconKey} : {iconMode:"auto",iconKey:""};
