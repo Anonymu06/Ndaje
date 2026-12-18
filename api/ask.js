@@ -1,87 +1,124 @@
 export const config = { maxDuration: 60 };
 
-// Limiteur en mémoire : best-effort, par instance serverless (suffit contre un essai de codes naïf).
 const hits = new Map();
 function tooMany(key, max, windowMs) {
   const now = Date.now();
-  const arr = (hits.get(key) || []).filter((t) => now - t < windowMs);
+  const arr = (hits.get(key) || []).filter(t => now - t < windowMs);
   arr.push(now);
   hits.set(key, arr);
   if (hits.size > 5000) hits.clear();
   return arr.length > max;
 }
+function fail(res, status, code, message, retryAfter) {
+  if (retryAfter) res.setHeader("Retry-After", String(retryAfter));
+  return res.status(status).json({ error: { code, message, ...(retryAfter ? { retryAfter } : {}) } });
+}
+const str = { type: "STRING" };
+const list = items => ({ type: "ARRAY", items });
+const obj = (properties, required = Object.keys(properties)) => ({ type: "OBJECT", properties, required });
+const meetingSchema = obj({
+  infos_suffisantes: { type: "BOOLEAN" },
+  questions_manquantes: list(str),
+  interventions: list(obj({ dot_id: str, repond_a: str, type_livrable: str, message: str,
+    bloque: { type: "BOOLEAN" }, critere_factuel: str })),
+  decision_finale: str, livrable_final: str,
+  synthese_awa: obj({ tranche: str, a_verifier_en_reel: str }),
+  actions: list(str),
+  analyse_structuree: obj({
+    faits: list(str), hypotheses: list(str),
+    options: list(obj({ option: str, avantages: str, risques: str })),
+    questions_repondues: list(obj({ question: str, reponse: str })),
+    verifications: list(str),
+    plan: list(obj({ action: str, responsable: str, echeance: str, critere: str }))
+  })
+});
 
-function fail(res, status, code, message) {
-  return res.status(status).json({ error: { code, message } });
+const documentSchemas = {
+  word: obj({ title: str, subtitle: str, sections: list(obj({
+    heading: str, paragraphs: list(str), bullets: list(str), rows: list(list(str))
+  }, ["heading"])) }, ["title", "sections"]),
+  powerpoint: obj({ title: str, slides: list(obj({
+    title: str, bullets: list(str)
+  })) })
+};
+
+// Google may return RetryInfo or an HTTP Retry-After header.
+export function retrySeconds(response, body) {
+  const header = response.headers?.get("retry-after");
+  if (header && /^\d+$/.test(header)) return Math.max(1, Number(header));
+  const info = Array.isArray(body?.error?.details)
+    ? body.error.details.find(d => String(d?.["@type"] || "").endsWith("RetryInfo")) : null;
+  const match = /^(\d+(?:\.\d+)?)s$/.exec(String(info?.retryDelay || ""));
+  return match ? Math.max(1, Math.ceil(Number(match[1]))) : null;
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return fail(res, 405, "METHOD", "Méthode non autorisée");
-
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
-  if (tooMany(`req:${ip}`, 40, 60_000)) return fail(res, 429, "RATE", "Trop de requêtes, réessaie dans une minute");
-
+  if (tooMany("req:" + ip, 40, 60000)) return fail(res, 429, "RATE", "Trop de requêtes. Réessaie dans une minute.", 60);
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) return fail(res, 401, "AUTH", "Connecte-toi à ton compte pour utiliser l'IA");
+  if (!token) return fail(res, 401, "AUTH", "Connecte-toi à ton compte pour utiliser l’IA.");
   try {
-    const authCheck = await fetch("https://fxymckwzsugwenyymtte.supabase.co/auth/v1/user", {
-      headers: { apikey: "sb_publishable_Pz7X9UKLxnl3mnrRs0wVzA_RyNyOhK7", Authorization: `Bearer ${token}` }
+    const auth = await fetch("https://fxymckwzsugwenyymtte.supabase.co/auth/v1/user", {
+      headers: { apikey: "sb_publishable_Pz7X9UKLxnl3mnrRs0wVzA_RyNyOhK7", Authorization: "Bearer " + token },
+      signal: AbortSignal.timeout(8000)
     });
-    if (!authCheck.ok) return fail(res, 401, "AUTH", "Session expirée, reconnecte-toi");
-  } catch {
-    return fail(res, 502, "AUTH_CHECK", "Vérification de session impossible");
-  }
-
+    if (!auth.ok) return fail(res, 401, "AUTH", "Session expirée, reconnecte-toi.");
+  } catch { return fail(res, 502, "AUTH_CHECK", "Vérification de session impossible."); }
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-  if (!apiKey) return fail(res, 500, "CONFIG", "GEMINI_API_KEY manquante sur Vercel");
-
-  // Le client n'envoie que les contenus et la config de génération ; le modèle est choisi côté serveur.
-  const input = (req.body && req.body.body) || {};
-  if (!Array.isArray(input.contents) || input.contents.length === 0) return fail(res, 400, "BAD_REQUEST", "Requête invalide");
-  const payload = { contents: input.contents };
-  if (input.systemInstruction) payload.systemInstruction = input.systemInstruction;
+  if (!apiKey) return fail(res, 500, "CONFIG", "Le service IA n’est pas configuré.");
+  const input = req.body?.body || {};
+  if (!Array.isArray(input.contents) || !input.contents.length ||
+      !input.contents.every(c => Array.isArray(c?.parts) && c.parts.every(p => typeof p?.text === "string")))
+    return fail(res, 400, "BAD_REQUEST", "Requête invalide.");
   const gc = input.generationConfig || {};
-  payload.generationConfig = {
-    responseMimeType: gc.responseMimeType === "application/json" ? "application/json" : "text/plain",
-    maxOutputTokens: Math.min(Number(gc.maxOutputTokens) || 4096, 12288),
-    temperature: Math.min(Math.max(Number(gc.temperature) || 0.65, 0), 1.5)
-  };
-  const serialized = JSON.stringify(payload);
-  if (serialized.length > 400_000) return fail(res, 413, "TOO_LARGE", "Requête trop volumineuse");
-
-  // Le modèle léger est prioritaire pour préserver le quota gratuit ; Flash sert de secours.
-  const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
-
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 55_000);
-  try {
-    let last = null;
-    for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      const upstream = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: serialized,
-        signal: ctrl.signal
-      });
-      const text = await upstream.text();
-      if (upstream.ok) {
-        res.status(upstream.status).setHeader("Content-Type", "application/json; charset=utf-8");
-        return res.send(text);
-      }
-      last = { status: upstream.status, text };
-      if ([404, 429, 500, 503].includes(upstream.status)) continue;
-      break;
+  const temp = Number(gc.temperature);
+  const payload = {
+    contents: input.contents,
+    generationConfig: {
+      responseMimeType: "application/json",
+      maxOutputTokens: Math.min(12288, Math.max(256, Number(gc.maxOutputTokens) || 4096)),
+      temperature: Number.isFinite(temp) ? Math.min(1.2, Math.max(0, temp)) : 0.65
     }
-    const quotaHit = last?.status === 429 || /quota|rate.?limit|resource_exhausted/i.test(last?.text || "");
-    const friendly = quotaHit
-      ? "Le quota gratuit de Gemini est temporairement atteint sur les modèles disponibles. La réunion reste ouverte dans cette fenêtre ; réessaie après la remise à zéro du quota."
-      : "Le service Gemini est momentanément indisponible. La réunion reste ouverte dans cette fenêtre ; réessaie dans un instant.";
-    return fail(res, last?.status || 502, quotaHit ? "QUOTA" : "UPSTREAM", friendly);
-  } catch (err) {
-    const aborted = err && err.name === "AbortError";
-    return fail(res, aborted ? 504 : 502, "UPSTREAM", aborted ? "Délai dépassé côté Gemini" : "Erreur proxy Gemini");
-  } finally {
-    clearTimeout(timer);
-  }
+  };
+  if (input.systemInstruction) payload.systemInstruction = input.systemInstruction;
+  if (req.body?.task === "meeting") payload.generationConfig.responseSchema = meetingSchema;
+  else if (Object.hasOwn(documentSchemas, req.body?.task || ""))
+    payload.generationConfig.responseSchema = documentSchemas[req.body.task];
+  const serialized = JSON.stringify(payload);
+  if (serialized.length > 400000) return fail(res, 413, "TOO_LARGE", "Requête trop volumineuse.");
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 50000);
+  let last = null, quota = null;
+  try {
+    for (const model of models) {
+      let upstream;
+      try {
+        upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: serialized, signal: ctrl.signal
+        });
+      } catch {
+        if (ctrl.signal.aborted) break;
+        last = { status: 502 }; continue;
+      }
+      const raw = await upstream.text();
+      if (upstream.ok) {
+        res.status(200).setHeader("Content-Type", "application/json; charset=utf-8");
+        return res.send(raw);
+      }
+      let detail = {}; try { detail = JSON.parse(raw); } catch {}
+      const retry = retrySeconds(upstream, detail);
+      last = { status: upstream.status, retry };
+      if (upstream.status === 429) quota = { retry };
+      if (![404, 429, 500, 502, 503, 504].includes(upstream.status)) break;
+    }
+    if (quota) {
+      const wait = quota.retry;
+      return fail(res, 429, "QUOTA", "Le quota ou la capacité Gemini est atteint. La réunion reste ouverte ; réessaie après le délai indiqué par le service.", wait);
+    }
+    return fail(res, ctrl.signal.aborted ? 504 : 502, "UPSTREAM", "Le service IA est momentanément indisponible. Tu peux reprendre la réunion.");
+  } finally { clearTimeout(timer); }
 }
