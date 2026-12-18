@@ -168,7 +168,7 @@
   <div id="shareSessionModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-[#0b101e] border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <h3 class="text-sm font-bold text-white">Partager la réunion (Supabase)</h3>
+        <h3 class="text-sm font-bold text-white">Partager le Ndaje</h3>
         <button id="closeShareModalBtn" type="button" class="text-slate-400 hover:text-white text-lg cursor-pointer">×</button>
       </div>
 
@@ -334,7 +334,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <button id="resumePhaseBtn" type="button" class="hidden text-xs px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">Reprendre la phase</button>
               <button id="pauseOrbitBtn" type="button" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#050811] hover:bg-slate-900 text-slate-300 border border-slate-800 cursor-pointer">Pause</button>
-              <button id="downloadPvBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold cursor-pointer">PV (.docx A4)</button>
+              <button id="downloadPvBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold cursor-pointer">Télécharger le compte-rendu</button>
             </div>
           </div>
           <div id="orbitStage" class="relative w-full h-64 sm:h-96 rounded-2xl bg-[#04060e] border border-slate-800/90 overflow-hidden select-none">
@@ -412,7 +412,7 @@
       <div class="flex gap-1.5 bg-[#050811] p-1 rounded-xl border border-slate-800 text-xs">
         <button data-tab="tabCloud" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500/20 text-sky-200 font-semibold cursor-pointer">Compte</button>
         <button data-tab="tabAccess" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Contexte</button>
-        <button data-tab="tabExport" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Données &amp; ZIP</button>
+        <button data-tab="tabExport" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Sauvegarde &amp; import</button>
       </div>
       <div id="tabAccess" class="settings-pane space-y-3">
         <div class="pt-3 border-t border-slate-800 space-y-2">
@@ -449,7 +449,7 @@
         <div id="authSignedInBox" class="hidden pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
           <span id="authUserLabel" class="text-xs text-emerald-300 font-medium truncate">Connecté</span>
           <div class="flex gap-2 shrink-0">
-            <button id="sbForceSyncBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 text-xs cursor-pointer">Synchroniser</button>
+            <span id="syncStatusLabel" class="text-[11px] text-slate-400" role="status" aria-live="polite">Sauvegarde automatique activée</span><button id="sbForceSyncBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-400/30 text-xs cursor-pointer">Réessayer</button>
             <button id="sbSignOutBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 border border-rose-500/40 text-xs cursor-pointer">Déconnexion</button>
           </div>
         </div>
@@ -457,8 +457,8 @@
       <div id="tabExport" class="settings-pane hidden space-y-3">
         <p class="text-xs text-slate-300 leading-relaxed">Télécharge une sauvegarde de ton historique.</p>
         <div class="flex gap-2">
-          <button id="exportJsonBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 cursor-pointer">Exporter historique (.json)</button>
-          <label class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-medium border border-slate-700 text-center cursor-pointer">Importer (.json)<input id="importJsonInput" type="file" accept=".json" class="hidden"></label>
+          <button id="exportJsonBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 cursor-pointer">Télécharger ma sauvegarde (.json)</button>
+          <label class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-medium border border-slate-700 text-center cursor-pointer">Restaurer une sauvegarde (.json)<input id="importJsonInput" type="file" accept=".json" class="hidden"></label>
         </div>
       </div>
     </div>
@@ -726,6 +726,7 @@
     function schedulePush() {
       if (!supabaseClient || !currentUser) return;
       clearTimeout(pushTimer);
+      setSyncStatus("syncing");
       pushTimer = setTimeout(() => { pushTimer = null; pushStateToSupabase(false); }, 1500);
     }
     document.addEventListener("visibilitychange", () => {
@@ -986,29 +987,38 @@
       };
     }
 
+    let syncInFlight = null;
+    function setSyncStatus(state) {
+      const label = document.getElementById("syncStatusLabel");
+      const retry = document.getElementById("sbForceSyncBtn");
+      const states = { syncing:["Synchronisation…","text-sky-300"], saved:["À jour","text-emerald-300"], offline:["Hors ligne — sauvegarde locale","text-amber-300"], error:["Échec de la sauvegarde","text-rose-300"] };
+      if (label) { const [text,color] = states[state] || ["Sauvegarde automatique activée","text-slate-400"]; label.textContent = text; label.className = "text-[11px] " + color; }
+      if (retry) retry.classList.toggle("hidden", state !== "error");
+    }
     async function pullAndMergeFromSupabase(notify = true) {
       if (!supabaseClient || !currentUser) return;
-      try {
-        const { data, error } = await supabaseClient.from("dots_user_states").select("state_json").eq("user_id", currentUser.id).maybeSingle();
-        if (error) { if (notify) showToast("Erreur lecture Supabase : " + error.message); return; }
-        if (data?.state_json) {
-          appState = mergeStates(appState, data.state_json);
-          await saveAppState(false);
-          await pushStateToSupabase(false);
-          if (notify) showToast("Historique & engagements synchronisés.");
-        } else {
-          await pushStateToSupabase(notify);
-        }
-      } catch (err) { if (notify) showToast("Erreur synchro : " + err.message); }
+      if (syncInFlight) return syncInFlight;
+      syncInFlight = (async () => {
+        setSyncStatus("syncing");
+        try {
+          const { data,error } = await supabaseClient.from("dots_user_states").select("state_json").eq("user_id",currentUser.id).maybeSingle();
+          if (error) throw error;
+          if (data?.state_json) { appState = mergeStates(appState,data.state_json); await saveAppState(false); }
+          const saved = await pushStateToSupabase(false);
+          if (saved && notify) showToast("Réunions et engagements synchronisés.");
+        } catch (err) { setSyncStatus(navigator.onLine ? "error" : "offline"); if (notify) showToast("Synchronisation impossible. Réessaie quand tu es en ligne."); }
+        finally { syncInFlight = null; }
+      })();
+      return syncInFlight;
     }
-
     async function pushStateToSupabase(notify = false) {
-      if (!supabaseClient || !currentUser) return;
+      if (!supabaseClient || !currentUser) return false;
+      setSyncStatus("syncing");
       try {
-        const { error } = await supabaseClient.from("dots_user_states").upsert({ user_id: currentUser.id, state_json: appState, updated_at: new Date().toISOString() });
-        if (error && notify) showToast("Erreur écriture Supabase : " + error.message);
-        else if (notify) showToast("État envoyé sur Supabase.");
-      } catch {}
+        const { error } = await supabaseClient.from("dots_user_states").upsert({ user_id:currentUser.id,state_json:appState,updated_at:new Date().toISOString() });
+        if (error) throw error;
+        setSyncStatus("saved"); if (notify) showToast("Sauvegarde terminée."); return true;
+      } catch (err) { setSyncStatus(navigator.onLine ? "error" : "offline"); if (notify) showToast("Sauvegarde impossible. Tes données restent sur cet appareil."); return false; }
     }
 
     async function callGeminiStructured(promptText) {
@@ -1491,7 +1501,7 @@
       const username = document.getElementById("authUsernameInput").value.trim();
       if (!username) { showToast("Choisis un nom d'utilisateur."); return; }
       const { error } = await supabaseClient.auth.signUp({ email: document.getElementById("authEmailInput").value.trim(), password: document.getElementById("authPasswordInput").value, options: { data: { display_name: username } } });
-      showToast(error ? error.message : "Compte créé ! Vérifie ton email si la confirmation est activée.");
+      showToast(error ? error.message : "Compte créé. Vérifie tes e-mails pour confirmer ton adresse.");
     };
     document.getElementById("sbMagicLinkBtn").onclick = async () => { if (!(await ensureSbClientFromInputs())) return; const { error } = await supabaseClient.auth.signInWithOtp({ email: document.getElementById("authEmailInput").value.trim() }); showToast(error ? error.message : "Lien magique envoyé !"); };
     document.getElementById("sbForceSyncBtn").onclick = () => pullAndMergeFromSupabase(true);
