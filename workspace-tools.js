@@ -53,7 +53,7 @@
       const withContext = document.getElementById("fileUseContext").checked;
       const sessionId = withContext ? bridge.sessionId() : null;
       try {
-        const context = bridge.context(withContext);
+        const context = bridge.context(withContext, request);
         const prompt = [
           "Tu prépares un livrable professionnel complet en français pour Ndaje.",
           "Format demandé : " + formats[kind].label + ". Demande de l’utilisateur : " + request,
