@@ -54,8 +54,8 @@ export default async function handler(req, res) {
   const serialized = JSON.stringify(payload);
   if (serialized.length > 400_000) return fail(res, 413, "TOO_LARGE", "Requête trop volumineuse");
 
-  // GEMINI_MODELS = "modele-principal,modele-secours" (ou GEMINI_MODEL). Défaut : ton modèle actuel.
-  const models = (process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || "gemini-3.8-flash")
+  // Modèles par défaut : Gemini 3.8 Flash, puis 3.5 Flash-Lite si le premier n'est pas disponible. Les variables GEMINI_MODELS/GEMINI_MODEL restent facultatives.
+  const models = (process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || "gemini-3.8-flash,gemini-3.5-flash-lite")
     .split(",").map((m) => m.trim()).filter(Boolean);
 
   const ctrl = new AbortController();
