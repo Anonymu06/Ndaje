@@ -1,5 +1,3 @@
-import crypto from "node:crypto";
-
 export const config = { maxDuration: 60 };
 
 // Limiteur en mémoire : best-effort, par instance serverless (suffit contre un essai de codes naïf).
@@ -11,12 +9,6 @@ function tooMany(key, max, windowMs) {
   hits.set(key, arr);
   if (hits.size > 5000) hits.clear();
   return arr.length > max;
-}
-
-function safeEqual(a, b) {
-  const ha = crypto.createHash("sha256").update(String(a)).digest();
-  const hb = crypto.createHash("sha256").update(String(b)).digest();
-  return crypto.timingSafeEqual(ha, hb);
 }
 
 function fail(res, status, code, message) {
@@ -57,9 +49,8 @@ export default async function handler(req, res) {
   const serialized = JSON.stringify(payload);
   if (serialized.length > 400_000) return fail(res, 413, "TOO_LARGE", "Requête trop volumineuse");
 
-  // Modèles par défaut : Gemini 3.8 Flash, puis 3.5 Flash-Lite si le premier n'est pas disponible. Les variables GEMINI_MODELS/GEMINI_MODEL restent facultatives.
-  const models = (process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || "gemini-3.8-flash,gemini-3.5-flash-lite")
-    .split(",").map((m) => m.trim()).filter(Boolean);
+  // Choix automatique : Gemini 3.8 Flash, puis 3.5 Flash-Lite en secours.
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 55_000);
@@ -75,7 +66,7 @@ export default async function handler(req, res) {
       });
       const text = await upstream.text();
       last = { status: upstream.status, text };
-      if (upstream.status === 404 && models.length > 1) continue; // modèle introuvable : essaie le suivant
+      if ([404, 429, 500, 503].includes(upstream.status) && models.length > 1) continue; // indisponible ou limité : essaie le modèle suivant
       break;
     }
     res.status(last.status).setHeader("Content-Type", "application/json; charset=utf-8");
