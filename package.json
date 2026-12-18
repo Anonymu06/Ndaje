@@ -1,8 +1,12 @@
 {
-  "name": "dots",
+  "name": "ndaje",
   "private": true,
   "type": "module",
-  "description": "DOTS — comité exécutif augmenté par l'IA (PWA)",
-  "scripts": { "css": "tailwindcss -c tailwind.config.js -i ./src/input.css -o ./tailwind.css --minify" },
-  "devDependencies": { "tailwindcss": "3.4.17" }
+  "description": "Ndaje — réunions assistées par l'IA avec les Dots (PWA)",
+  "scripts": {
+    "css": "tailwindcss -c tailwind.config.js -i ./src/input.css -o ./tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
 }
