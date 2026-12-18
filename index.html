@@ -1455,23 +1455,32 @@
     document.getElementById("discardAllProposedEngBtn").onclick = closeConfirmEngModal;
     document.getElementById("confirmSaveProposedEngBtn").onclick = applyConfirmedEngagements;
 
+    function setSettingsTab(tabId) {
+      document.querySelectorAll(".settings-pane").forEach((el) => {
+        el.classList.toggle("hidden", el.id !== tabId);
+      });
+      document.querySelectorAll(".settings-tab").forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle("bg-sky-500/20", active);
+        btn.classList.toggle("text-sky-200", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("text-slate-400", !active);
+        btn.classList.toggle("font-medium", !active);
+      });
+    }
     function openSettingsModal(tabId = "tabAccess") {
       closeSidebar();
       document.getElementById("accessCodeInput").value = localStorage.getItem(ACCESS_CODE_STORAGE) || "";
       document.getElementById("customDisplayNameInput").value = getCustomDisplayName();
       document.getElementById("userContextInput").value = getUserContext();
       document.getElementById("settingsModal").classList.remove("hidden");
-      document.querySelectorAll(".settings-pane").forEach((el) => el.classList.add("hidden"));
-      document.getElementById(tabId)?.classList.remove("hidden");
+      setSettingsTab(tabId);
     }
     document.getElementById("openAccountBtnCollapsed").onclick = () => openSettingsModal("tabCloud");
     document.getElementById("openAccountFromDrawerBtn").onclick = () => openSettingsModal("tabCloud");
     document.getElementById("openSettingsFromDrawerBtn").onclick = () => openSettingsModal("tabAccess");
     document.getElementById("closeSettingsModalBtn").onclick = () => document.getElementById("settingsModal").classList.add("hidden");
-    document.querySelectorAll(".settings-tab").forEach((btn) => btn.onclick = () => {
-      document.querySelectorAll(".settings-pane").forEach((el) => el.classList.add("hidden"));
-      document.getElementById(btn.dataset.tab)?.classList.remove("hidden");
-    });
+    document.querySelectorAll(".settings-tab").forEach((btn) => btn.onclick = () => setSettingsTab(btn.dataset.tab));
 
     document.getElementById("saveUserContextBtn").onclick = () => {
       const v = document.getElementById("userContextInput").value.trim().slice(0, 1500);
