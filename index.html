@@ -479,17 +479,17 @@
       <div class="lg:col-span-7 flex flex-col gap-4 sm:gap-5 min-w-0">
         <section class="glass-panel rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span id="chronoLabel" class="text-xs font-semibold text-sky-300">Table du Ndaje · prête</span>
+            <span id="chronoLabel" class="text-xs font-semibold text-sky-300">Orbite du Ndaje · prête</span>
             <div class="flex flex-wrap items-center gap-2">
               <button id="resumePhaseBtn" type="button" class="hidden text-xs px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">Continuer la réunion</button>
               <button id="downloadPvBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold cursor-pointer">Télécharger le compte-rendu</button>
             </div>
           </div>
           
-          <div id="orbitStage" aria-label="Table des Dots">
+          <div id="orbitStage" aria-label="Orbite des Dots">
             <div id="orbitNodesLayer"></div>
           </div>
-          <p class="table-hint">Sélectionne un Dot à la table pour lui poser une question ou gérer sa participation.</p>
+          <p class="table-hint">Sélectionne un Dot sur l’orbite pour lui poser une question ou gérer sa participation.</p>
           <div id="seatActions" class="seat-actions" hidden>
             <div class="seat-actions-head">
               <div><strong id="seatName"></strong><p id="seatDescription"></p></div>
@@ -497,7 +497,7 @@
             </div>
             <div class="seat-actions-buttons">
               <button id="seatQuestion" class="seat-action primary" type="button">Poser une question</button>
-              <button id="seatRemove" class="seat-action danger" type="button">Retirer de la table</button>
+              <button id="seatRemove" class="seat-action danger" type="button">Retirer de l’orbite</button>
               <button id="seatEdit" class="seat-action" type="button">Modifier le profil</button>
             </div>
           </div>
@@ -1544,6 +1544,7 @@
       });
       if (Array.from(targetSelect.options).some((o) => o.value === previousTarget)) targetSelect.value = previousTarget;
       NdajeWorkspace.renderSeats(DOTS_META.filter((d) => selectedDotIds.includes(d.id)), avatarVisualStates, {
+        roster: DOTS_META,
         canEdit: () => activeShareRole !== "viewer" && !meetingBusy && !directQuestionBusy,
         question: (id) => {
           targetSelect.value = id;
@@ -1554,7 +1555,7 @@
           userManuallyEditedDots = true;
           selectedDotIds = selectedDotIds.filter((x) => x !== id);
           if (currentSession.sessionId && !currentSession.finalDecision) currentSession.dots = [...selectedDotIds];
-          renderChipsAndNodes(); showToast("Dot retiré de la table.");
+          renderChipsAndNodes(); showToast("Dot retiré de l’orbite.");
         },
         edit: (id) => {
           editingDotId = id;
