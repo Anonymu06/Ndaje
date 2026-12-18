@@ -194,7 +194,7 @@
     geometryCache.set(cacheKey,result);return result;
   }
   function geometry(count,width) {
-    const compact=width<380,outer=Math.min(180,(width/2-(compact?27:45))*.88);
+    const compact=width<380,outer=Math.min(160,(width/2-(compact?27:45))*.88);
     const inner=outer*.61,spacing=compact?48:70;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     if(inner<47 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
