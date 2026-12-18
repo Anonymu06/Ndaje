@@ -56,7 +56,6 @@ export default async function handler(req, res) {
   const timer = setTimeout(() => ctrl.abort(), 55_000);
   try {
     let last = null;
-    const failedModels = [];
     for (const model of models) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const upstream = await fetch(url, {
@@ -71,7 +70,6 @@ export default async function handler(req, res) {
         return res.send(text);
       }
       last = { status: upstream.status, text };
-      failedModels.push(model);
       if ([404, 429, 500, 503].includes(upstream.status)) continue;
       break;
     }
