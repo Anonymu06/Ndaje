@@ -22,7 +22,7 @@ supabase_setup.sql
 4. Active la confirmation d'email dans Supabase Auth (le partage se base sur l'email du compte).
 
 ## Mettre à jour une installation existante
-Le cache du service worker passe en `dots-pwa-v4` : au prochain chargement, recharge deux fois la page (ou désinstalle puis réinstalle la PWA sur le téléphone).
+Le cache du service worker passe en `dots-pwa-v5` : au prochain chargement, recharge deux fois la page (ou désinstalle puis réinstalle la PWA sur le téléphone).
 
 ## Modifier le design
 Le CSS est compilé (`tailwind.css`). Si tu ajoutes de nouvelles classes Tailwind dans `index.html` : `npm install` puis `npm run css`, et pousse le `tailwind.css` régénéré.
