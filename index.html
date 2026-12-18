@@ -410,14 +410,10 @@
         <button id="closeSettingsModalBtn" type="button" class="text-slate-400 hover:text-white text-lg cursor-pointer">×</button>
       </div>
       <div class="flex gap-1.5 bg-[#050811] p-1 rounded-xl border border-slate-800 text-xs">
-        <button data-tab="tabAccess" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500/20 text-sky-200 font-semibold cursor-pointer">Code d'accès</button>
-        <button data-tab="tabCloud" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Compte</button>
+        <button data-tab="tabAccess" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500/20 text-sky-200 font-semibold cursor-pointer">Compte</button>
         <button data-tab="tabExport" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Données &amp; ZIP</button>
       </div>
       <div id="tabAccess" class="settings-pane space-y-3">
-        <p class="text-xs text-slate-300 leading-relaxed">Saisis le <code>ACCESS_CODE</code> enregistré dans Vercel. La clé Gemini reste côté serveur sur <code>/api/ask</code>.</p>
-        <input id="accessCodeInput" type="password" placeholder="Ton ACCESS_CODE Vercel..." class="w-full rounded-xl bg-[#050811] border border-slate-700 p-3 text-xs text-white outline-none focus:border-sky-500">
-        <div class="flex justify-end"><button id="saveAccessCodeBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer">Enregistrer le code</button></div>
         <div class="pt-3 border-t border-slate-800 space-y-2">
           <label for="userContextInput" class="block text-xs font-medium text-slate-200">Contexte envoyé aux Dots</label>
           <p class="text-[11px] text-slate-400 leading-relaxed">Qui tu es, tes projets, tes contraintes. Ce texte est ajouté au début de chaque réunion et envoyé à l'IA. Évite d'y mettre des données sensibles. Il reste sur cet appareil (non synchronisé).</p>
@@ -437,14 +433,11 @@
           </div>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed pt-2 border-t border-slate-800">Synchronise tes séances et partage tes réunions via <strong>Supabase Auth</strong>.</p>
-        <div class="grid grid-cols-1 gap-2">
-          <input id="sbUrlInput" type="url" placeholder="Supabase Project URL (https://xxxx.supabase.co)" class="w-full rounded-xl bg-[#050811] border border-slate-700 p-2.5 text-xs text-white outline-none">
-          <input id="sbAnonInput" type="password" placeholder="Supabase Anon Public Key" class="w-full rounded-xl bg-[#050811] border border-slate-700 p-2.5 text-xs text-white outline-none">
-        </div>
         <div id="authSignedOutBox" class="pt-2 border-t border-slate-800 space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="authUsernameInput" type="text" placeholder="Nom d'utilisateur (à la création)" class="rounded-xl bg-[#050811] border border-slate-700 p-2.5 text-xs text-white outline-none">
             <input id="authEmailInput" type="email" placeholder="Adresse email" class="rounded-xl bg-[#050811] border border-slate-700 p-2.5 text-xs text-white outline-none">
-            <input id="authPasswordInput" type="password" placeholder="Mot de passe" class="rounded-xl bg-[#050811] border border-slate-700 p-2.5 text-xs text-white outline-none">
+            <input id="authPasswordInput" type="password" placeholder="Mot de passe" class="rounded-xl bg-[#050811] border border-slate-700 p-2.5 text-xs text-white outline-none sm:col-span-2">
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="sbSignInBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer">Se connecter</button>
@@ -567,8 +560,8 @@
     }
 
     const STORAGE_KEY = "dots_v3_studio_state";
-    const ACCESS_CODE_STORAGE = "dots_v3_access_code";
-    const SB_CFG_STORAGE = "dots_v3_sb_cfg";
+    const SUPABASE_URL = "https://kckiyrtkhpdhjsrcmkjo.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9hdw4HnY0wrAWWqZZrfzIg_YWPV5ugx";
     const CUSTOM_NAME_STORAGE = "dots_v3_custom_name";
     const USER_CONTEXT_STORAGE = "dots_v3_user_context";
     const DEFAULT_USER_CONTEXT = "Contexte opérationnel : Étudiant DESCAF (ESP Dakar), fondateur Credify, pôle gestion Enactus, audiovisuel La Ronde.";
@@ -911,14 +904,7 @@
       const nameInput = document.getElementById("customDisplayNameInput");
       if (nameInput) nameInput.value = getCustomDisplayName();
       updateAuthUI();
-      const raw = localStorage.getItem(SB_CFG_STORAGE);
-      if (!raw) return;
-      try {
-        const cfg = JSON.parse(raw);
-        document.getElementById("sbUrlInput").value = cfg.url || "";
-        document.getElementById("sbAnonInput").value = cfg.anonKey || "";
-        if (cfg.url && cfg.anonKey) await connectSupabaseClient(cfg.url, cfg.anonKey);
-      } catch (err) { console.warn("Init Supabase ignorée :", err); }
+      await connectSupabaseClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     }
 
     async function connectSupabaseClient(url, anonKey) {
@@ -952,7 +938,7 @@
       const drawerAvatar = document.getElementById("drawerAvatarBadge");
       const chosenName = getCustomDisplayName();
       if (currentUser && currentUser.email) {
-        const displayName = chosenName || currentUser.email.split("@")[0];
+        const displayName = currentUser.user_metadata?.display_name || chosenName || currentUser.email.split("@")[0];
         const initial = displayName.trim().charAt(0).toUpperCase() || "U";
         outBox.classList.add("hidden"); inBox.classList.remove("hidden");
         label.textContent = `Connecté : ${currentUser.email}`;
@@ -1025,8 +1011,9 @@
     }
 
     async function callGeminiStructured(promptText) {
-      const accessCode = (localStorage.getItem(ACCESS_CODE_STORAGE) || "").trim();
-      if (!accessCode) { openSettingsModal("tabAccess"); throw new Error("Code d'accès (ACCESS_CODE) manquant dans Réglages."); }
+      const { data: authData } = supabaseClient ? await supabaseClient.auth.getSession() : { data: null };
+      const accessToken = authData?.session?.access_token;
+      if (!accessToken) { openSettingsModal("tabAccess"); throw new Error("Connecte-toi à ton compte pour utiliser l'IA."); }
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const MAX_ATTEMPTS = 3;
       let lastErr = "Erreur réseau vers /api/ask";
@@ -1034,7 +1021,7 @@
         try {
           const res = await fetch("/api/ask", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-access-code": accessCode },
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${accessToken}` },
             body: JSON.stringify({ body: { contents: [{ parts: [{ text: promptText }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 4096, temperature: 0.65 } } })
           });
           const rawBody = await res.text();
@@ -1492,18 +1479,20 @@
       document.getElementById("userContextInput").value = DEFAULT_USER_CONTEXT;
       showToast("Contexte d'origine rétabli.");
     };
-    document.getElementById("saveDisplayNameBtn").onclick = () => { const v = document.getElementById("customDisplayNameInput").value.trim(); if (v) localStorage.setItem(CUSTOM_NAME_STORAGE, v); else localStorage.removeItem(CUSTOM_NAME_STORAGE); updateAuthUI(); showToast("Nom mis à jour."); };
-    document.getElementById("saveAccessCodeBtn").onclick = () => { localStorage.setItem(ACCESS_CODE_STORAGE, document.getElementById("accessCodeInput").value.trim()); document.getElementById("settingsModal").classList.add("hidden"); showToast("Code d'accès enregistré."); };
+    document.getElementById("saveDisplayNameBtn").onclick = async () => { const v = document.getElementById("customDisplayNameInput").value.trim(); if (!v) { showToast("Saisis un nom à afficher."); return; } localStorage.setItem(CUSTOM_NAME_STORAGE, v); if (currentUser && supabaseClient) { const { error } = await supabaseClient.auth.updateUser({ data: { display_name: v } }); if (error) { showToast("Nom local enregistré, synchro impossible : " + error.message); return; } } updateAuthUI(); showToast("Nom mis à jour."); };
 
-    async function ensureSbClientFromInputs() {
-      const url = document.getElementById("sbUrlInput").value.trim(), anonKey = document.getElementById("sbAnonInput").value.trim();
-      if (!url || !anonKey) { showToast("Renseigne l'URL et la clé Anon Supabase."); return false; }
-      localStorage.setItem(SB_CFG_STORAGE, JSON.stringify({ url, anonKey }));
-      if (!supabaseClient) await connectSupabaseClient(url, anonKey);
-      return Boolean(supabaseClient);
+    function ensureSbClientFromInputs() {
+      if (!supabaseClient) { showToast("Connexion au service indisponible. Réessaie dans un instant."); return false; }
+      return true;
     }
-    document.getElementById("sbSignInBtn").onclick = async () => { if (!(await ensureSbClientFromInputs())) return; const { error } = await supabaseClient.auth.signInWithPassword({ email: document.getElementById("authEmailInput").value.trim(), password: document.getElementById("authPasswordInput").value }); showToast(error ? error.message : "Connecté !"); };
-    document.getElementById("sbSignUpBtn").onclick = async () => { if (!(await ensureSbClientFromInputs())) return; const { error } = await supabaseClient.auth.signUp({ email: document.getElementById("authEmailInput").value.trim(), password: document.getElementById("authPasswordInput").value }); showToast(error ? error.message : "Compte créé !"); };
+    document.getElementById("sbSignInBtn").onclick = async () => { if (!ensureSbClientFromInputs()) return; const { error } = await supabaseClient.auth.signInWithPassword({ email: document.getElementById("authEmailInput").value.trim(), password: document.getElementById("authPasswordInput").value }); showToast(error ? error.message : "Connecté !"); };
+    document.getElementById("sbSignUpBtn").onclick = async () => {
+      if (!ensureSbClientFromInputs()) return;
+      const username = document.getElementById("authUsernameInput").value.trim();
+      if (!username) { showToast("Choisis un nom d'utilisateur."); return; }
+      const { error } = await supabaseClient.auth.signUp({ email: document.getElementById("authEmailInput").value.trim(), password: document.getElementById("authPasswordInput").value, options: { data: { display_name: username } } });
+      showToast(error ? error.message : "Compte créé ! Vérifie ton email si la confirmation est activée.");
+    };
     document.getElementById("sbMagicLinkBtn").onclick = async () => { if (!(await ensureSbClientFromInputs())) return; const { error } = await supabaseClient.auth.signInWithOtp({ email: document.getElementById("authEmailInput").value.trim() }); showToast(error ? error.message : "Lien magique envoyé !"); };
     document.getElementById("sbForceSyncBtn").onclick = () => pullAndMergeFromSupabase(true);
     document.getElementById("sbSignOutBtn").onclick = async () => { if (supabaseClient) await supabaseClient.auth.signOut(); showToast("Déconnecté."); };
