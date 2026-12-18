@@ -29,12 +29,15 @@ export default async function handler(req, res) {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (tooMany(`req:${ip}`, 40, 60_000)) return fail(res, 429, "RATE", "Trop de requêtes, réessaie dans une minute");
 
-  const requiredCode = (process.env.ACCESS_CODE || "").trim();
-  if (!requiredCode) return fail(res, 500, "CONFIG", "ACCESS_CODE non défini sur Vercel");
-  const providedCode = String(req.headers["x-access-code"] || "").trim();
-  if (!safeEqual(providedCode, requiredCode)) {
-    if (tooMany(`bad:${ip}`, 10, 10 * 60_000)) return fail(res, 429, "RATE", "Trop d'essais de code, réessaie plus tard");
-    return fail(res, 401, "AUTH", "Code d'accès invalide");
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+  if (!token) return fail(res, 401, "AUTH", "Connecte-toi à ton compte pour utiliser l'IA");
+  try {
+    const authCheck = await fetch("https://kckiyrtkhpdhjsrcmkjo.supabase.co/auth/v1/user", {
+      headers: { apikey: "sb_publishable_9hdw4HnY0wrAWWqZZrfzIg_YWPV5ugx", Authorization: `Bearer ${token}` }
+    });
+    if (!authCheck.ok) return fail(res, 401, "AUTH", "Session expirée, reconnecte-toi");
+  } catch {
+    return fail(res, 502, "AUTH_CHECK", "Vérification de session impossible");
   }
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
