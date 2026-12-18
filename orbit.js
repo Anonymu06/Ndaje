@@ -192,15 +192,15 @@
     geometryCache.set(cacheKey,result);return result;
   }
   function geometry(count,width) {
-    const compact=width<380,outer=Math.min(240,width/2-(compact?27:45));
-    const inner=outer*.61,spacing=compact?57:82;
+    const compact=width<380,outer=Math.min(180,(width/2-(compact?27:45))*.88);
+    const inner=outer*.61,spacing=compact?48:70;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
-    if(inner<58 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
+    if(inner<47 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
     const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
       point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
     const innerCount=Math.min(capacity(inner),Math.max(0,Math.ceil(count*.6)));
     const assignedInner=Math.max(innerCount,count-capacity(outer));
-    const height=Math.max(340,Math.ceil(outer*2+90));
+    const height=Math.max(270,Math.ceil(outer*2+66));
     return {height,cx:width/2,cy:height/2,rings:[
       circle(inner,assignedInner),circle(outer,count-assignedInner)
     ]};
