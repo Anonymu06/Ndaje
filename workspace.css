@@ -214,3 +214,71 @@ main [class~="text-[11px]"] { font-size:.76rem; }
   .ndaje-welcome-copy > p:last-child { font-size:.75rem; }
   .file-form { grid-template-columns:1fr; }
 }
+
+/* The meeting orbit uses a dark field and bright, readable participant badges. */
+#orbitStage {
+  background:radial-gradient(ellipse at center,#111d36 0%,#090f1d 36%,#070b13 72%) !important;
+  border:1px solid #28364a !important;border-radius:20px;
+  box-shadow:inset 0 1px 0 #ffffff0b,0 8px 24px #10182716;
+}
+#orbitStage .orbit-line {
+  stroke:#394b9a;stroke-width:1.35;stroke-dasharray:none;opacity:.75;
+}
+#orbitStage .orbit-line.outer {
+  stroke:#286282;stroke-width:1.5;stroke-dasharray:6 7;opacity:.8;
+}
+#orbitStage .orbit-core {
+  width:clamp(74px,24%,126px);height:auto;aspect-ratio:1;border-radius:50%;
+  border:1px solid #a3cbff83;gap:5px;color:#fff;
+  background:linear-gradient(145deg,#849aff 3%,#52b5f7 50%,#32c6ec 100%);
+  box-shadow:0 0 32px #617bff5c,0 0 65px #4268f22b,inset 0 1px 0 #ffffff42;
+}
+#orbitStage .orbit-core strong {
+  font:750 clamp(13px,3vw,20px)/1.1 Inter,system-ui,sans-serif;
+  letter-spacing:.035em;text-transform:uppercase;color:#fff;
+}
+#orbitStage #blockingCountPill {
+  background:#087e70 !important;color:#fff !important;border-radius:999px;
+  font:700 clamp(10px,2.4vw,15px)/1.2 Inter,system-ui,sans-serif !important;
+  padding:3px 9px !important;
+}
+#orbitStage #blockingCountPill:not([data-count="0"]) {
+  background:#a44e26 !important;color:#fff !important;
+}
+#orbitStage .ndaje-seat {
+  --badge-size:54px;
+  transform:translate(-50%,calc(var(--badge-size) / -2));width:106px;min-height:0;gap:8px;
+  color:#f1f5ff;z-index:2;
+}
+#orbitStage .ndaje-seat:not(:disabled):active {
+  transform:translate(-50%,calc(var(--badge-size) / -2));
+}
+.orbit-mark.orbit-badge {
+  background:linear-gradient(145deg,var(--badge-start,#608cff),var(--badge-end,#4551ed));
+  color:#fff;border:1px solid #ffffff28;border-radius:50%;
+  font:750 17px/1 Inter,system-ui,sans-serif;box-shadow:0 3px 9px #10162638;
+}
+#orbitStage .orbit-badge { width:var(--badge-size);height:var(--badge-size);flex:0 0 var(--badge-size); }
+.orbit-badge svg { width:70%;height:70%; }
+#orbitStage .orbit-name {
+  max-width:106px;padding:5px 10px;border:1px solid #2a364a;border-radius:999px;
+  background:#0a101d;color:#edf2fc;font:650 13px/1.15 Inter,system-ui,sans-serif;
+}
+#orbitStage .ndaje-seat:hover .orbit-mark,#orbitStage .ndaje-seat[aria-expanded="true"] .orbit-mark {
+  border-color:#c5ddff;box-shadow:0 0 0 3px #8bb7ff69,0 0 14px #74a0ff55;
+}
+#orbitStage .ndaje-seat:focus-visible { outline:2px solid #a6c7ff;outline-offset:3px;border-radius:18px; }
+#orbitStage .ndaje-seat.is-speaking .orbit-mark { box-shadow:0 0 0 3px #67e5b6a0; }
+#orbitStage .ndaje-seat.is-blocked .orbit-mark { box-shadow:0 0 0 3px #ffab62c0; }
+#orbitStage .orbit-motion {
+  border:1px solid #35445c;background:#111b2c;color:#cbd9ee;
+}
+#orbitStage .orbit-motion:focus-visible { outline:2px solid #a6c7ff; }
+#orbitStage .orbit-empty { color:#cbd9ee; }
+@media (max-width:640px) {
+  #orbitStage .ndaje-seat { --badge-size:40px;width:78px;gap:5px; }
+  #orbitStage .orbit-badge { font-size:13px; }
+  #orbitStage .orbit-name { max-width:78px;padding:3px 6px;font-size:10px; }
+  #orbitStage .orbit-core { gap:3px; }
+  #orbitStage #blockingCountPill { padding:2px 6px !important; }
+}
