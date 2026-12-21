@@ -91,6 +91,8 @@ export default async function handler(req, res) {
   if (serialized.length > 400000) return fail(res, 413, "TOO_LARGE", "Requête trop volumineuse.");
   const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
   const ctrl = new AbortController();
+  const started = Date.now();
+  const elapsed = () => (Date.now() - started) + "ms";
   const timer = setTimeout(() => ctrl.abort(), 50000);
   let last = null, quota = null;
   try {
@@ -101,16 +103,19 @@ export default async function handler(req, res) {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: serialized, signal: ctrl.signal
         });
-      } catch {
+      } catch (e) {
+        console.error("[ask] appel Gemini échoué", model, ctrl.signal.aborted ? "timeout 50s" : String(e?.message || e).slice(0, 200), elapsed());
         if (ctrl.signal.aborted) break;
         last = { status: 502 }; continue;
       }
       const raw = await upstream.text();
       if (upstream.ok) {
+        try { console.log("[ask] OK", model, "finishReason=" + (JSON.parse(raw)?.candidates?.[0]?.finishReason || "?"), "taille=" + raw.length, elapsed()); } catch {}
         res.status(200).setHeader("Content-Type", "application/json; charset=utf-8");
         return res.send(raw);
       }
       let detail = {}; try { detail = JSON.parse(raw); } catch {}
+      console.error("[ask] Gemini a refusé", model, upstream.status, detail?.error?.status || "", String(detail?.error?.message || raw).slice(0, 300), elapsed());
       const retry = retrySeconds(upstream, detail);
       last = { status: upstream.status, retry };
       if (upstream.status === 429) quota = { retry };
