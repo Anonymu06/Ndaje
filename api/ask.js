@@ -54,6 +54,7 @@ export function retrySeconds(response, body) {
 }
 
 export default async function handler(req, res) {
+  const t0 = Date.now();
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return fail(res, 405, "METHOD", "Méthode non autorisée");
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
@@ -90,41 +91,45 @@ export default async function handler(req, res) {
   const serialized = JSON.stringify(payload);
   if (serialized.length > 400000) return fail(res, 413, "TOO_LARGE", "Requête trop volumineuse.");
   const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
-  const ctrl = new AbortController();
-  const started = Date.now();
-  const elapsed = () => (Date.now() - started) + "ms";
-  const timer = setTimeout(() => ctrl.abort(), 50000);
-  let last = null, quota = null;
-  try {
-    for (const model of models) {
-      let upstream;
-      try {
-        upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: serialized, signal: ctrl.signal
-        });
-      } catch (e) {
-        console.error("[ask] appel Gemini échoué", model, ctrl.signal.aborted ? "timeout 50s" : String(e?.message || e).slice(0, 200), elapsed());
-        if (ctrl.signal.aborted) break;
-        last = { status: 502 }; continue;
-      }
-      const raw = await upstream.text();
-      if (upstream.ok) {
-        try { console.log("[ask] OK", model, "finishReason=" + (JSON.parse(raw)?.candidates?.[0]?.finishReason || "?"), "taille=" + raw.length, elapsed()); } catch {}
-        res.status(200).setHeader("Content-Type", "application/json; charset=utf-8");
-        return res.send(raw);
-      }
-      let detail = {}; try { detail = JSON.parse(raw); } catch {}
-      console.error("[ask] Gemini a refusé", model, upstream.status, detail?.error?.status || "", String(detail?.error?.message || raw).slice(0, 300), elapsed());
-      const retry = retrySeconds(upstream, detail);
-      last = { status: upstream.status, retry };
-      if (upstream.status === 429) quota = { retry };
-      if (![404, 429, 500, 502, 503, 504].includes(upstream.status)) break;
+  // Délais : le modèle principal garde la plus grande part ; le secours reçoit ce qui reste
+  // sous le plafond de la fonction (maxDuration = 60 s, marge de sécurité incluse).
+  const TOTAL_MS = 56000, FIRST_MS = 45000, MIN_FALLBACK_MS = 8000;
+  const elapsed = () => (Date.now() - t0) + "ms";
+  let last = null, quota = null, timedOut = false;
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    const remaining = TOTAL_MS - (Date.now() - t0);
+    if (remaining < (i === 0 ? 1000 : MIN_FALLBACK_MS)) break;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), i === 0 ? Math.min(FIRST_MS, remaining) : remaining);
+    let upstream, raw;
+    try {
+      upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: serialized, signal: ctrl.signal
+      });
+      raw = await upstream.text();
+    } catch (e) {
+      if (ctrl.signal.aborted) timedOut = true;
+      console.error("[ask] appel Gemini échoué", model, ctrl.signal.aborted ? "timeout" : String(e?.message || e).slice(0, 200), elapsed());
+      last = { status: 502 };
+      continue;
+    } finally { clearTimeout(timer); }
+    if (upstream.ok) {
+      try { console.log("[ask] OK", model, "finishReason=" + (JSON.parse(raw)?.candidates?.[0]?.finishReason || "?"), "taille=" + raw.length, elapsed()); } catch {}
+      res.status(200).setHeader("Content-Type", "application/json; charset=utf-8");
+      return res.send(raw);
     }
-    if (quota) {
-      const wait = quota.retry;
-      return fail(res, 429, "QUOTA", "Le quota ou la capacité Gemini est atteint. La réunion reste ouverte ; réessaie après le délai indiqué par le service.", wait);
-    }
-    return fail(res, ctrl.signal.aborted ? 504 : 502, "UPSTREAM", "Le service IA est momentanément indisponible. Tu peux reprendre la réunion.");
-  } finally { clearTimeout(timer); }
+    let detail = {}; try { detail = JSON.parse(raw); } catch {}
+    console.error("[ask] Gemini a refusé", model, upstream.status, detail?.error?.status || "", String(detail?.error?.message || raw).slice(0, 300), elapsed());
+    const retry = retrySeconds(upstream, detail);
+    last = { status: upstream.status, retry };
+    if (upstream.status === 429) quota = { retry };
+    if (![404, 429, 500, 502, 503, 504].includes(upstream.status)) break;
+  }
+  if (quota) {
+    const wait = quota.retry;
+    return fail(res, 429, "QUOTA", "Le quota ou la capacité Gemini est atteint. La réunion reste ouverte ; réessaie après le délai indiqué par le service.", wait);
+  }
+  return fail(res, timedOut ? 504 : 502, "UPSTREAM", "Le service IA est momentanément indisponible. Tu peux reprendre la réunion.");
 }
