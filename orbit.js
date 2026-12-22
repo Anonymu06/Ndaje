@@ -311,6 +311,8 @@
     if(motion){motion.type="button";motion.onclick=()=>{userPaused=!userPaused;sync();};stage.appendChild(motion);}
     liveSeats=seats;
     let activeConnection=null,connectionLine=null;
+    const labelMetrics=new Map(),lastLabelDirection=new Map();
+    const labelDirections=Array.from({length:8},(_,i)=>({index:i,x:Math.cos(i*Math.PI/4),y:Math.sin(i*Math.PI/4)}));
     function place(){
       const centers=new Map();
       movers.forEach(({b,r,offset,ringIndex,id})=>{
@@ -318,10 +320,49 @@
         const phase=offset+rotation/(2*Math.PI);
         const [x,y]=r.point(phase),cx=g.cx+x,cy=g.cy+y;
         b.style.left=cx+"px";b.style.top=cy+"px";
-        b.style.setProperty("--label-x","0px");
-        b.style.setProperty("--label-y","34px");
         centers.set(id,{x:cx,y:cy});
       });
+      if(desktop&&g.showLabels){
+        const badges=movers.map(({id})=>{const p=centers.get(id);return {id,left:p.x-21,right:p.x+21,top:p.y-21,bottom:p.y+21};});
+        const coreWidth=(core.offsetWidth||58)+8,coreHeight=(core.offsetHeight||58)+8;
+        const coreBox={left:g.cx-coreWidth/2,right:g.cx+coreWidth/2,top:g.cy-coreHeight/2,bottom:g.cy+coreHeight/2};
+        const placed=[];
+        const overlaps=(a,b,gap=0)=>a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;
+        for(const item of movers){
+          const {b,id,ringIndex}=item,p=centers.get(id),label=b.querySelector(".orbit-name");
+          if(!label||!p)continue;
+          let metrics=labelMetrics.get(id);
+          if(!metrics){metrics={width:label.offsetWidth||84,height:label.offsetHeight||22};labelMetrics.set(id,metrics);
+            label.style.transition="left 160ms ease,top 160ms ease";}
+          const radialLength=Math.hypot(p.x-g.cx,p.y-g.cy)||1;
+          const radial={x:(p.x-g.cx)/radialLength,y:(p.y-g.cy)/radialLength};
+          const preferred=ringIndex===0?{x:-radial.x,y:-radial.y}:radial;
+          const prior=lastLabelDirection.get(id);
+          const ordered=[...labelDirections].sort((a,b)=>{
+            const score=v=>v.x*preferred.x+v.y*preferred.y+(v.index===prior?.35:0);
+            return score(b)-score(a);
+          });
+          let chosen=null,best=null,bestPenalty=Infinity,bestScore=-Infinity;
+          for(const direction of ordered){
+            const extent=21*(Math.abs(direction.x)+Math.abs(direction.y))
+              +metrics.width/2*Math.abs(direction.x)+metrics.height/2*Math.abs(direction.y)+5;
+            const left=p.x+direction.x*extent-metrics.width/2,right=left+metrics.width;
+            const top=p.y+direction.y*extent-metrics.height/2,bottom=top+metrics.height;
+            const box={left,right,top,bottom};
+            let penalty=Math.max(0,4-left)+Math.max(0,right-(width-4))+Math.max(0,4-top)+Math.max(0,bottom-(g.height-4));
+            if(overlaps(box,coreBox,2))penalty+=120;
+            for(const badge of badges)if(badge.id!==id&&overlaps(box,badge,3))penalty+=90;
+            for(const other of placed)if(overlaps(box,other,3))penalty+=140;
+            const score=direction.x*preferred.x+direction.y*preferred.y+(direction.index===prior?.25:0);
+            if(penalty<bestPenalty||(penalty===bestPenalty&&score>bestScore)){best={direction,box,penalty,score};bestPenalty=penalty;bestScore=score;}
+            if(penalty===0){chosen=best;break;}
+          }
+          chosen=chosen||best;
+          if(chosen){lastLabelDirection.set(id,chosen.direction.index);placed.push(chosen.box);
+            b.style.setProperty("--label-x",(chosen.box.left+metrics.width/2-p.x)+"px");
+            b.style.setProperty("--label-y",(chosen.box.top+metrics.height/2-p.y)+"px");}
+        }
+      } else movers.forEach(({b})=>{b.style.setProperty("--label-x","0px");b.style.setProperty("--label-y","34px");});
       particles.forEach((p)=>{
         const a=p.angle+p.direction*p.speed*motionElapsed;
         p.node.setAttribute("cx",String(g.cx+Math.cos(a)*p.radius));
