@@ -887,7 +887,7 @@
       return {
         id: String(raw.id || `dot_${index + 1}`).replace(/[^a-z0-9_-]/gi, "").slice(0, 48),
         name: String(raw.name || `Dot ${index + 1}`).trim().slice(0, 48),
-        ring: index % 2 ? 2 : 1,
+        ring: Number(raw.ring) === 2 ? 2 : Number(raw.ring) === 1 ? 1 : index < 6 ? 1 : 2,
         initials: String(raw.initials || raw.name || "D").slice(0, 2).toUpperCase(),
         grad: raw.grad || "from-indigo-500 to-teal-500",
         role: skills || "Compétences à définir",
