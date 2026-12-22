@@ -65,14 +65,14 @@ grant execute on function public.dots_meeting_role(text) to authenticated;
 
 -- 4. Le propriétaire d'une réunion ne peut plus être changé par un éditeur ------------
 create or replace function public.dots_lock_owner()
-returns trigger language plpgsql set search_path = public as $
+returns trigger language plpgsql set search_path = public as $func$
 begin
   if new.owner_id <> old.owner_id then
     raise exception 'owner_id est immuable';
   end if;
   return new;
 end;
-$;
+$func$;
 revoke all on function public.dots_lock_owner() from public, anon, authenticated;
 
 drop trigger if exists dots_lock_owner on public.dots_shared_meetings;
