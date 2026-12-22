@@ -2195,9 +2195,18 @@
     const closeTasksCenterModal = () => tasksModal.classList.add("hidden");
     const goToNewMeetingTheme = () => { activeShareRole = "owner"; activeSharedMeetingId = null; applySharedRolePermissions(); clearAllTimers(); closeSidebar(); closeTasksCenterModal(); currentSession = { sessionId: null, title: "", pinned: false, mission: "", dots: [], durationMinutes: 0, mode: "with_user", currentPhase: 0, transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null, analysis: null }; document.getElementById("missionInput").value = ""; document.getElementById("debateLogFeed").innerHTML = `<p class="text-xs text-slate-500 italic p-2">Écris ton nouveau thème de réunion ci-dessous.</p>`; document.getElementById("syntheseContainer").innerHTML = `<p class="text-slate-400 italic">La décision apparaîtra ici après le Ndaje.</p>`; document.getElementById("analysisContainer").replaceChildren(); document.getElementById("actionsContainer").innerHTML = `<p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>`; document.getElementById("actionPlanContainer").replaceChildren(); document.getElementById("actionPlanDetails").classList.add("hidden"); document.getElementById("actionPlanDetails").open = false; document.getElementById("deliverableContent").textContent = ""; document.getElementById("deliverableBox").classList.add("hidden"); document.querySelector(".deliverable-details").classList.add("hidden"); document.querySelector(".deliverable-details").open = false; document.getElementById("copyDeliverableBtn").classList.add("hidden"); document.getElementById("exportDeliverableDocBtn").classList.add("hidden"); setOutcomeTab("decision"); document.getElementById("chronoLabel").textContent = "Nouvelle réunion"; document.getElementById("missionInput").focus(); };
 
-    sidebarEl.addEventListener("mouseenter", () => { if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) openSidebar(); });
-    sidebarEl.addEventListener("mouseleave", () => { if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) closeSidebar(); });
-    document.getElementById("openSidebarBtnCollapsed").onclick = (e) => { e.stopPropagation(); sidebarPinned = true; openSidebar(); };
+    let sidebarHoverTimer = 0;
+    sidebarEl.addEventListener("mouseenter", () => {
+      if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) {
+        window.clearTimeout(sidebarHoverTimer);
+        sidebarHoverTimer = window.setTimeout(() => { if (sidebarEl.matches(":hover") && !sidebarPinned) openSidebar(); }, 140);
+      }
+    });
+    sidebarEl.addEventListener("mouseleave", () => {
+      window.clearTimeout(sidebarHoverTimer); sidebarHoverTimer = 0;
+      if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) closeSidebar();
+    });
+    document.getElementById("openSidebarBtnCollapsed").onclick = (e) => { e.stopPropagation(); window.clearTimeout(sidebarHoverTimer); sidebarPinned = true; openSidebar(); };
     document.getElementById("closeSidebarBtn").onclick = (e) => { e.stopPropagation(); closeSidebar(); };
     sidebarBackdrop.onclick = closeSidebar;
     document.getElementById("toggleSearchBarBtn").onclick = () => document.getElementById("sidebarSearchWrap").classList.toggle("hidden");
