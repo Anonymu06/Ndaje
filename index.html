@@ -211,6 +211,53 @@
     button:not(:disabled):active { transform:scale(.985); }
     @media (max-width:720px) { .ndaje-manager-content {grid-template-columns:1fr;} .ndaje-roster-list-panel {border-right:0;border-bottom:1px solid #e8e1d5;} .ndaje-roster-list {max-height:190px;} .ndaje-manager-foot {flex-direction:column;gap:.25rem;} }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important; } }
+
+    /* Workspace desktop: fixed app canvas with the orbit and results visible together. */
+    .outcome-tabs { display:none; }
+    .outcome-pane { display:block; }
+    .outcome-pane + .outcome-pane { margin-top:1rem; }
+    .outcome-pane-title { margin:0 0 .65rem; color:#dce8dc; font-size:.8rem; font-weight:750; }
+    .outcome-section { margin-top:.75rem; }
+    .analysis-summary { margin-top:.85rem; }
+    .analysis-summary:empty { display:none; }
+    .analysis-summary .analysis-details { margin-top:.5rem; }
+    .analysis-summary .analysis-details > summary { cursor:pointer; color:#a8c5b0; font-size:.72rem; font-weight:700; }
+    .analysis-summary .analysis-details h4 { margin:.7rem 0 .25rem; color:#9dbbae; font-size:.68rem; font-weight:700; }
+    .analysis-summary .analysis-details ul { padding-left:1rem; color:#c5d0ca; font-size:.68rem; line-height:1.5; list-style:disc; }
+    .outcome-actions-list { padding-left:1rem; color:#d8e1dc; font-size:.75rem; line-height:1.55; list-style:decimal; }
+    .outcome-plan-card { margin-top:.5rem; padding:.65rem .7rem; border:1px solid rgba(148,163,184,.15); border-radius:.7rem; background:rgba(4,8,16,.48); }
+    .outcome-plan-card strong { color:#9ccbb7; }
+    @media (min-width: 1280px) {
+      body { overflow:hidden; }
+      main { height:100vh; min-height:0; overflow:hidden; }
+      .workspace-canvas {
+        width:100%; max-width:none; height:100%; margin:0; padding:14px 16px;
+        grid-template-columns:minmax(265px,.95fr) minmax(420px,1.4fr) minmax(300px,.95fr);
+        grid-template-rows:minmax(320px,.82fr) minmax(300px,1.18fr); gap:14px; align-items:stretch;
+      }
+      .workspace-canvas > .ndaje-welcome { display:none; }
+      #missionSectionCard { grid-column:1; grid-row:1; min-height:0; margin:0; overflow-y:auto; }
+      .workspace-panels { display:contents; }
+      .orbit-panel { grid-column:2; grid-row:1; min-height:0; margin:0; display:flex; flex-direction:column; overflow:hidden; }
+      .orbit-panel #orbitStage { flex:1; width:100%; min-height:260px; height:clamp(260px,38vh,490px)!important; }
+      .orbit-panel .table-hint { margin-top:.45rem; font-size:.68rem; }
+      #missingInfoDock { grid-column:1 / span 2; grid-row:2; align-self:start; z-index:3; }
+      #missingInfoDock:not(.hidden) ~ .discussion-panel { visibility:hidden; }
+      .discussion-panel { grid-column:1 / span 2; grid-row:2; min-height:0; margin:0; overflow:hidden; display:flex; flex-direction:column; }
+      .discussion-panel #debateLogFeed { order:1; flex:1; min-height:80px; max-height:none!important; overflow:auto; }
+      .discussion-panel #directInterventionBox { order:2; flex:none; }
+      #outcomePanel { grid-column:3; grid-row:1 / span 2; min-height:0; margin:0; overflow:hidden; display:flex; flex-direction:column; }
+      .outcome-tabs { display:flex; gap:.2rem; flex:none; border-bottom:1px solid rgba(148,163,184,.16); }
+      .outcome-tab { flex:1; padding:.65rem .3rem; border:0; border-bottom:2px solid transparent; background:transparent; color:#9ca9a1; font-size:.7rem; font-weight:650; cursor:pointer; }
+      .outcome-tab:hover { color:#e5eee8; }
+      .outcome-tab.is-active { color:#a7d8bd; border-bottom-color:#72b998; }
+      .outcome-tab:focus-visible { outline:2px solid #69c9a4; outline-offset:-2px; border-radius:.5rem; }
+      .outcome-pane { display:none; min-height:0; overflow-y:auto; padding-top:.8rem; }
+      .outcome-pane.is-active { display:block; }
+      .outcome-pane + .outcome-pane { margin-top:0; }
+      #deliverablePane .file-studio { margin-top:1rem; padding:.8rem; }
+      #deliverablePane .file-studio > p:first-of-type { font-size:.7rem; }
+    }
   </style>
   <link rel="stylesheet" href="./workspace.css">
   <script src="./deliverables.js"></script>
@@ -402,7 +449,7 @@
 
   <!-- ZONE PRINCIPALE -->
   <main class="min-w-0 pl-14">
-    <div class="max-w-7xl mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+    <div id="workspaceCanvas" class="workspace-canvas max-w-7xl mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
       
       <section class="ndaje-welcome lg:col-span-12" aria-label="Espace de travail Ndaje">
         <div class="ndaje-welcome-mark"><img src="./icon.svg" alt="" width="54" height="54"></div>
@@ -477,8 +524,8 @@
         </div>
       </section>
 
-      <div class="lg:col-span-7 flex flex-col gap-4 sm:gap-5 min-w-0">
-        <section class="glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="workspace-panels lg:col-span-7 flex flex-col gap-4 sm:gap-5 min-w-0">
+        <section class="orbit-panel glass-panel rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span id="chronoLabel" class="text-xs font-semibold text-sky-300">Orbite du Ndaje · prête</span>
             <div class="flex flex-wrap items-center gap-2">
@@ -519,7 +566,7 @@
           </div>
         </section>
 
-        <section class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+        <section id="discussionPanel" class="discussion-panel glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
           <div id="directInterventionBox" class="flex flex-col gap-2.5 bg-[#050811]/70 border border-slate-800/90 rounded-xl p-3">
             <div class="flex items-center justify-between gap-2">
               <label for="directTargetSelect" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Destinataire</label>
@@ -537,35 +584,53 @@
           </div>
         </section>
 
-        <section class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 border-emerald-500/25">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
-            <h3 class="text-sm font-bold text-emerald-300">Décision &amp; prochaines étapes</h3>
-            <div class="flex items-center gap-2">
+        <section id="outcomePanel" class="outcome-panel glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 border-emerald-500/25" aria-label="Résultats du Ndaje">
+          <div id="outcomeTabs" class="outcome-tabs" role="tablist" aria-label="Résultats de la réunion">
+            <button id="outcomeTabDecision" class="outcome-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="decisionPane" tabindex="0" data-outcome-tab="decision">Décisions</button>
+            <button id="outcomeTabActions" class="outcome-tab" type="button" role="tab" aria-selected="false" aria-controls="actionsPane" tabindex="-1" data-outcome-tab="actions">Prochaines étapes</button>
+            <button id="outcomeTabDeliverable" class="outcome-tab" type="button" role="tab" aria-selected="false" aria-controls="deliverablePane" tabindex="-1" data-outcome-tab="deliverable">Livrable</button>
+          </div>
+
+          <section id="decisionPane" class="outcome-pane is-active" role="tabpanel" aria-labelledby="outcomeTabDecision" aria-hidden="false">
+            <h2 class="outcome-pane-title">Décision retenue</h2>
+            <div id="syntheseContainer" class="text-xs sm:text-sm space-y-2 text-slate-200">
+              <p class="text-slate-400 italic">La décision apparaîtra ici après le Ndaje.</p>
+            </div>
+            <div id="analysisContainer" class="analysis-summary"></div>
+          </section>
+
+          <section id="actionsPane" class="outcome-pane" role="tabpanel" aria-labelledby="outcomeTabActions" aria-hidden="false">
+            <h2 class="outcome-pane-title">Prochaines étapes</h2>
+            <div id="actionsContainer" class="outcome-section">
+              <p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>
+            </div>
+            <div id="actionPlanContainer" class="outcome-section"></div>
+          </section>
+
+          <section id="deliverablePane" class="outcome-pane" role="tabpanel" aria-labelledby="outcomeTabDeliverable" aria-hidden="false">
+            <h2 class="outcome-pane-title">Livrable de la réunion</h2>
+            <div class="flex items-center gap-2 mb-2">
               <button id="copyDeliverableBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-semibold cursor-pointer">Copier</button>
               <button id="exportDeliverableDocBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold cursor-pointer">Télécharger (.txt)</button>
             </div>
-          </div>
-          <div id="syntheseContainer" class="text-xs sm:text-sm space-y-1.5 text-slate-200">
-            <p class="text-slate-400 italic">La décision et les actions à suivre apparaîtront ici.</p>
-          </div>
-          <div id="deliverableBox" class="hidden rounded-xl bg-[#04060e] border border-sky-500/30 p-3.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1.5">Livrable Exécutif</div>
-            <pre id="deliverableContent" class="text-xs text-sky-100/95 font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
-          </div>
-
-        </section>
-        <section class="glass-panel file-studio rounded-2xl p-4 sm:p-5 flex flex-col" aria-labelledby="fileStudioTitle">
-          <h2 id="fileStudioTitle">Créer un livrable</h2>
-          <p>Prépare un document Word, un budget Excel ou une présentation PowerPoint à partir de ta demande.</p>
-          <label for="fileRequest" class="text-xs font-semibold">Demande du livrable</label>
-          <textarea id="fileRequest" rows="3" placeholder="Exemple · Prépare un budget prévisionnel pour un événement de 80 personnes. Laisse vide pour reprendre le sujet du Ndaje."></textarea>
-          <label class="inline-flex items-center gap-2 text-xs"><input id="fileUseContext" type="checkbox" checked> Utiliser la réunion ouverte et les documents joints</label>
-          <div class="file-form">
-            <div><label for="fileKind">Format</label><select id="fileKind"><option value="word">Word · .docx</option><option value="excel">Excel · .xlsx</option><option value="powerpoint">PowerPoint · .pptx</option></select></div>
-            <button id="generateFileBtn" type="button" class="file-action primary">Générer le livrable</button>
-          </div>
-          <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
-          <div id="fileList" class="file-list" aria-label="Livrables enregistrés"></div>
+            <div id="deliverableBox" class="hidden rounded-xl bg-[#04060e] border border-sky-500/30 p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1.5">Livrable exécutif</div>
+              <pre id="deliverableContent" class="text-xs text-sky-100/95 font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
+            </div>
+            <section class="glass-panel file-studio rounded-2xl p-4 sm:p-5 flex flex-col" aria-labelledby="fileStudioTitle">
+              <h3 id="fileStudioTitle">Créer un document</h3>
+              <p>Prépare un document Word, un budget Excel ou une présentation PowerPoint à partir de la réunion.</p>
+              <label for="fileRequest" class="text-xs font-semibold">Demande du livrable</label>
+              <textarea id="fileRequest" rows="3" placeholder="Exemple · Prépare un budget prévisionnel pour un événement de 80 personnes. Laisse vide pour reprendre le sujet du Ndaje."></textarea>
+              <label class="inline-flex items-center gap-2 text-xs"><input id="fileUseContext" type="checkbox" checked> Utiliser la réunion ouverte et les documents joints</label>
+              <div class="file-form">
+                <div><label for="fileKind">Format</label><select id="fileKind"><option value="word">Word · .docx</option><option value="excel">Excel · .xlsx</option><option value="powerpoint">PowerPoint · .pptx</option></select></div>
+                <button id="generateFileBtn" type="button" class="file-action primary">Générer le livrable</button>
+              </div>
+              <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
+              <div id="fileList" class="file-list" aria-label="Livrables enregistrés"></div>
+            </section>
+          </section>
         </section>
       </div>
     </div>
@@ -853,7 +918,7 @@
     let avatarVisualStates = {};
     let attachedDocs = [];
     let fileStudio = null, meetingBusy = false, directQuestionBusy = false;
-    let currentSession = { sessionId: null, title: "", pinned: false, mission: "", dots: [], durationMinutes: 0, mode: "with_user", currentPhase: 0, transcript: [], missingQuestions: [], finalDecision: "", deliverable: "", actions: [], failedPhaseNote: null };
+    let currentSession = { sessionId: null, title: "", pinned: false, mission: "", dots: [], durationMinutes: 0, mode: "with_user", currentPhase: 0, transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null };
     let phaseTimerId = null;
     let countdownTimerId = null;
 
@@ -933,6 +998,7 @@
           transcript: Array.isArray(s.transcript) ? [...s.transcript] : [],
           missingQuestions: [],
           finalDecision: s.decision || "",
+          realWorldCheck: s.realWorldCheck || "",
           deliverable: s.deliverable || "",
           actions: Array.isArray(s.actions) ? [...s.actions] : [],
           analysis: s.analysis || null,
@@ -945,6 +1011,7 @@
         currentSession.transcript.forEach((msgItem) => renderSingleDebateCard(feed, msgItem));
         renderFinalSynthese({
           decision_finale: currentSession.finalDecision,
+          synthese_awa: { a_verifier_en_reel: currentSession.realWorldCheck || "" },
           livrable_final: currentSession.deliverable,
           actions: currentSession.actions
         });
@@ -1112,6 +1179,7 @@
         dots: [...(currentSession.dots || [])],
         sujet: currentSession.mission,
         decision: currentSession.finalDecision,
+        realWorldCheck: currentSession.realWorldCheck || "",
         deliverable: currentSession.deliverable,
         actions: [...currentSession.actions],
         transcript: [...currentSession.transcript],
@@ -1390,56 +1458,148 @@
       NdajeOrbit.setAlertCount(openBlocks);
     }
 
+    let activeOutcomeTab = "decision";
+    function setOutcomeTab(tabName, focus = false) {
+      const keys = ["decision", "actions", "deliverable"];
+      if (!keys.includes(tabName)) return;
+      activeOutcomeTab = tabName;
+      const desktop = window.matchMedia("(min-width: 1280px)").matches;
+      document.querySelectorAll(".outcome-tab").forEach((button) => {
+        const active = button.dataset.outcomeTab === tabName;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
+        if (active && focus) button.focus();
+      });
+      document.querySelectorAll(".outcome-pane").forEach((pane) => {
+        const active = pane.id === tabName + "Pane";
+        pane.classList.toggle("is-active", active);
+        pane.setAttribute("aria-hidden", String(desktop && !active));
+      });
+    }
+    document.querySelectorAll(".outcome-tab").forEach((button, index, buttons) => {
+      button.addEventListener("click", () => setOutcomeTab(button.dataset.outcomeTab));
+      button.addEventListener("keydown", (event) => {
+        const current = buttons.indexOf(button);
+        let next = current;
+        if (event.key === "ArrowRight") next = (current + 1) % buttons.length;
+        else if (event.key === "ArrowLeft") next = (current + buttons.length - 1) % buttons.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        setOutcomeTab(buttons[next].dataset.outcomeTab, true);
+      });
+    });
+    window.addEventListener("resize", () => setOutcomeTab(activeOutcomeTab));
+    setOutcomeTab(activeOutcomeTab);
+
     function renderFinalSynthese(result) {
       const container = document.getElementById("syntheseContainer");
-      container.innerHTML = "";
-      currentSession.finalDecision = result.decision_finale || result.synthese_awa?.tranche || "Arbitrage enregistré.";
-      currentSession.deliverable = result.livrable_final || "";
+      const analysisContainer = document.getElementById("analysisContainer");
+      const actionsContainer = document.getElementById("actionsContainer");
+      const planContainer = document.getElementById("actionPlanContainer");
+      container.replaceChildren();
+      analysisContainer.replaceChildren();
+      actionsContainer.replaceChildren();
+      planContainer.replaceChildren();
 
-      currentSession.actions = Array.isArray(result.actions) ? result.actions : [];
+      currentSession.finalDecision = result.decision_finale || result.synthese_awa?.tranche || "Arbitrage enregistré.";
+      currentSession.realWorldCheck = result.synthese_awa?.a_verifier_en_reel || currentSession.realWorldCheck || "";
+      currentSession.deliverable = result.livrable_final || currentSession.deliverable || "";
+      currentSession.actions = Array.isArray(result.actions) ? result.actions : (currentSession.actions || []);
       currentSession.analysis = result.analyse_structuree || currentSession.analysis || null;
 
-      const p1 = document.createElement("p");
-      p1.innerHTML = `<strong class="text-emerald-300">Tranché : </strong>`;
-      const s1 = document.createElement("span"); s1.textContent = currentSession.finalDecision; p1.appendChild(s1);
-      container.appendChild(p1);
+      const decision = document.createElement("p");
+      const decisionLabel = document.createElement("strong");
+      decisionLabel.className = "text-emerald-300";
+      decisionLabel.textContent = "Tranché : ";
+      const decisionText = document.createElement("span");
+      decisionText.textContent = currentSession.finalDecision || "Aucune décision enregistrée.";
+      decision.append(decisionLabel, decisionText);
+      container.appendChild(decision);
 
-      if (result.synthese_awa?.a_verifier_en_reel) {
-        const p2 = document.createElement("p");
-        p2.innerHTML = `<strong class="text-amber-300">À vérifier en réel : </strong>`;
-        const s2 = document.createElement("span"); s2.textContent = result.synthese_awa.a_verifier_en_reel; p2.appendChild(s2);
-        container.appendChild(p2);
-      }
-      if (currentSession.actions.length > 0) {
-        const ul = document.createElement("ul"); ul.className = "list-disc pl-5 space-y-1 text-slate-300 pt-1";
-        currentSession.actions.forEach((act) => { const li = document.createElement("li"); li.textContent = act; ul.appendChild(li); });
-        container.appendChild(ul);
+      if (currentSession.realWorldCheck) {
+        const check = document.createElement("p");
+        const checkLabel = document.createElement("strong");
+        checkLabel.className = "text-amber-300";
+        checkLabel.textContent = "À vérifier en réel : ";
+        const checkText = document.createElement("span");
+        checkText.textContent = currentSession.realWorldCheck;
+        check.append(checkLabel, checkText);
+        container.appendChild(check);
       }
 
-      const a = currentSession.analysis;
-      if (a && typeof a === "object") {
-        const details = document.createElement("details"); details.className = "analysis-details";
-        const summary = document.createElement("summary"); summary.textContent = "Détail de l’analyse"; details.appendChild(summary);
-        const labels = [["faits","Faits disponibles"],["hypotheses","Hypothèses"],["options","Options étudiées"],["questions_repondues","Réponses aux questions"],["verifications","Points à vérifier"],["plan","Plan détaillé"]];
+      const analysis = currentSession.analysis;
+      if (analysis && typeof analysis === "object") {
+        const details = document.createElement("details");
+        details.className = "analysis-details";
+        const summary = document.createElement("summary");
+        summary.textContent = "Analyse et éléments de décision";
+        details.appendChild(summary);
+        const labels = [["faits","Faits disponibles"],["hypotheses","Hypothèses"],["options","Options étudiées"],["questions_repondues","Questions répondues"],["verifications","Vérifications"]];
         labels.forEach(([key, label]) => {
-          const items = Array.isArray(a[key]) ? a[key] : [];
+          const items = Array.isArray(analysis[key]) ? analysis[key] : [];
           if (!items.length) return;
-          const h = document.createElement("h4"); h.textContent = label; details.appendChild(h);
-          const ul = document.createElement("ul");
+          const heading = document.createElement("h4");
+          heading.textContent = label;
+          details.appendChild(heading);
+          const list = document.createElement("ul");
           items.forEach((item) => {
             const li = document.createElement("li");
-            li.textContent = typeof item === "object" && item ? Object.entries(item).map(([k,v]) => k + " · " + String(v)).join(" | ") : String(item);
-            ul.appendChild(li);
+            li.textContent = typeof item === "object" && item
+              ? Object.entries(item).map(([key, value]) => key.replaceAll("_", " ") + " : " + String(value ?? "")).join(" · ")
+              : String(item);
+            list.appendChild(li);
           });
-          details.appendChild(ul);
+          details.appendChild(list);
         });
-        container.appendChild(details);
+        analysisContainer.appendChild(details);
       }
-      const hasDeliv = Boolean(currentSession.deliverable.trim());
+
+      if (currentSession.actions.length) {
+        const list = document.createElement("ol");
+        list.className = "outcome-actions-list";
+        currentSession.actions.forEach((action) => {
+          const item = document.createElement("li");
+          item.textContent = action;
+          list.appendChild(item);
+        });
+        actionsContainer.appendChild(list);
+      } else {
+        const empty = document.createElement("p");
+        empty.className = "text-slate-400 italic text-xs";
+        empty.textContent = "Aucune action n’a été proposée pour cette réunion.";
+        actionsContainer.appendChild(empty);
+      }
+
+      const plan = Array.isArray(analysis?.plan) ? analysis.plan : [];
+      if (plan.length) {
+        const heading = document.createElement("h3");
+        heading.className = "text-xs font-semibold text-slate-300 mt-3";
+        heading.textContent = "Plan détaillé";
+        planContainer.appendChild(heading);
+        plan.forEach((entry) => {
+          const card = document.createElement("div");
+          card.className = "outcome-plan-card text-xs text-slate-300";
+          const fields = [["Action", entry?.action], ["Responsable", entry?.responsable], ["Échéance", entry?.echeance], ["Critère", entry?.critere]]
+            .filter(([, value]) => value);
+          fields.forEach(([label, value], index) => {
+            if (index) card.appendChild(document.createTextNode(" · "));
+            const strong = document.createElement("strong");
+            strong.textContent = label + " : ";
+            card.append(strong, document.createTextNode(String(value)));
+          });
+          planContainer.appendChild(card);
+        });
+      }
+
+      const hasDeliverable = Boolean(currentSession.deliverable.trim());
       document.getElementById("deliverableContent").textContent = currentSession.deliverable;
-      document.getElementById("deliverableBox").classList.toggle("hidden", !hasDeliv);
-      document.getElementById("copyDeliverableBtn").classList.toggle("hidden", !hasDeliv);
-      document.getElementById("exportDeliverableDocBtn").classList.toggle("hidden", !hasDeliv);
+      document.getElementById("deliverableBox").classList.toggle("hidden", !hasDeliverable);
+      document.getElementById("copyDeliverableBtn").classList.toggle("hidden", !hasDeliverable);
+      document.getElementById("exportDeliverableDocBtn").classList.toggle("hidden", !hasDeliverable);
+      setOutcomeTab("decision");
     }
 
     function clearAllTimers() { if (phaseTimerId) clearTimeout(phaseTimerId); if (countdownTimerId) clearInterval(countdownTimerId); }
@@ -1458,7 +1618,7 @@
       const durationMinutes = 0;
       const mode = document.getElementById("presenceSelect").value;
       activeSharedMeetingId = null;
-      currentSession = { sessionId: `dec_${Date.now()}`, title: summarizeMeetingTitle(mission), pinned: false, mission, dots: [...selectedDotIds], durationMinutes, mode, currentPhase: 1, transcript: [], missingQuestions: [], finalDecision: "", deliverable: "", actions: [], failedPhaseNote: null };
+      currentSession = { sessionId: `dec_${Date.now()}`, title: summarizeMeetingTitle(mission), pinned: false, mission, dots: [...selectedDotIds], durationMinutes, mode, currentPhase: 1, transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null };
       document.getElementById("chronoLabel").textContent = isReflective ? "Préparation du Ndaje…" : "Séance directe…";
       await executePhase(isReflective ? 1 : 3, "", isReflective);
     }
@@ -1867,7 +2027,7 @@
         mainClick.querySelector(".truncate").textContent = shortTitle;
         mainClick.onclick = () => {
           activeShareRole = "owner"; activeSharedMeetingId = null; applySharedRolePermissions();
-          currentSession = { sessionId: d.id, title: shortTitle, pinned: Boolean(d.pinned), mission: d.sujet, dots: Array.isArray(d.dots) ? [...d.dots] : [...selectedDotIds], durationMinutes: 0, mode: "with_user", currentPhase: 3, transcript: Array.isArray(d.transcript) ? [...d.transcript] : [], missingQuestions: [], finalDecision: d.decision, deliverable: d.deliverable || "", actions: d.actions || [], failedPhaseNote: null, analysis: d.analysis || null };
+          currentSession = { sessionId: d.id, title: shortTitle, pinned: Boolean(d.pinned), mission: d.sujet, dots: Array.isArray(d.dots) ? [...d.dots] : [...selectedDotIds], durationMinutes: 0, mode: "with_user", currentPhase: 3, transcript: Array.isArray(d.transcript) ? [...d.transcript] : [], missingQuestions: [], finalDecision: d.decision, realWorldCheck: d.realWorldCheck || "", deliverable: d.deliverable || "", actions: d.actions || [], failedPhaseNote: null, analysis: d.analysis || null };
           selectedDotIds = currentSession.dots.filter((id) => DOTS_META.some((dot) => dot.id === id));
           renderChipsAndNodes();
           document.getElementById("missionInput").value = d.sujet;
