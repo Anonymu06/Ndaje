@@ -333,7 +333,7 @@ main [class~="text-[11px]"] { font-size:.76rem; }
 
 
 /* Desktop layout fixes: reserve space for preparation and keep orbit labels outside the badges. */
-@media (min-width:1280px) {
+@media (min-width:1200px) {
   #workspaceCanvas { grid-template-rows:minmax(0,1.4fr) minmax(0,.8fr); }
   #missionSectionCard { gap:.5rem!important; padding:12px!important; }
   #missionSectionCard .dot-selection-controls { flex-wrap:nowrap!important; gap:.4rem!important; }
@@ -397,7 +397,7 @@ main [class~="text-[11px]"] { font-size:.76rem; }
   }
   .orbit-panel #orbitStage .orbit-motion { position:absolute!important; left:10px!important; bottom:10px!important; margin:0!important; }
 }
-@media (min-width:1280px) and (max-height:760px) {
+@media (min-width:1200px) and (max-height:760px) {
   #workspaceCanvas { grid-template-rows:minmax(0,3fr) minmax(0,1fr); }
   #missionSectionCard { gap:.42rem!important; }
   #missionInput { height:84px!important; min-height:84px!important; }
