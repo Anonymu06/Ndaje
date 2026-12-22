@@ -339,9 +339,9 @@
       .orbit-panel .table-hint { font-size:.62rem; }
       #outcomePanel { padding:12px!important; }
     }  </style>
-  <link rel="stylesheet" href="./workspace.css?v=orbit-layout-3">
+  <link rel="stylesheet" href="./workspace.css?v=orbit-motion-4">
   <script src="./deliverables.js"></script>
-  <script src="./orbit.js?v=orbit-layout-3"></script>
+  <script src="./orbit.js?v=orbit-motion-4"></script>
   <script src="./workspace-tools.js"></script>
 </head>
 <body class="bg-[#060810]">
@@ -1852,13 +1852,24 @@
         if (result.infos_suffisantes && (!seenIds.size || !String(result.decision_finale || "").trim()))
           throw new Error("La décision reçue est incomplète. Réessaie la réunion.");
         const interventions = Array.isArray(result.interventions) ? result.interventions : [];
-        activeDotsMeta.forEach((d) => { avatarVisualStates[d.id] = { speaking: false, blocked: false }; });
-        interventions.forEach((item) => {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const interactionStepMs = reducedMotion ? 0 : 280;
+        for (const item of interventions) {
+          activeDotsMeta.forEach((d) => { avatarVisualStates[d.id] = { speaking: false, listening: false, blocked: false }; });
           const meta = DOTS_META.find((d) => d.id === item.dot_id);
-          if (meta && item.bloque) avatarVisualStates[meta.id] = { speaking: false, blocked: true };
+          const targetId = resolveDotId(item.repond_a);
+          if (meta) avatarVisualStates[meta.id] = { speaking: true, blocked: Boolean(item.bloque), targetId: targetId && targetId !== meta.id ? targetId : null };
+          const target = targetId && targetId !== item.dot_id ? activeDotsMeta.find((d) => d.id === targetId) : null;
+          if (target) avatarVisualStates[target.id] = { speaking: false, listening: true, blocked: false };
+          NdajeOrbit.setVisualStates(avatarVisualStates);
           appendDebateMessage({ speaker: meta ? meta.name : item.dot_id || "Dot", dotId: item.dot_id, target: item.repond_a || "", tag: item.type_livrable || "", message: item.message || "", blocked: Boolean(item.bloque), criterion: item.critere_factuel || "" });
+          if (interactionStepMs) await new Promise((resolve) => setTimeout(resolve, interactionStepMs));
+        }
+        activeDotsMeta.forEach((d) => {
+          const item = interventions.find((entry) => entry.dot_id === d.id);
+          avatarVisualStates[d.id] = { speaking: false, listening: false, blocked: Boolean(item?.bloque) };
         });
-        renderChipsAndNodes();
+        NdajeOrbit.setVisualStates(avatarVisualStates);
         updateBlockingIndicators(interventions);
         if (isReflective && phaseNum === 1 && result.infos_suffisantes === false && result.questions_manquantes?.length) {
           currentSession.missingQuestions = result.questions_manquantes;
@@ -2472,6 +2483,8 @@
       const targetName = target === "all" ? "Tous les Dots" : targets[0].name;
       directQuestionBusy = true;
       const send = document.getElementById("sendDirectReplyBtn"); send.disabled = true;
+      targets.forEach((dot) => { avatarVisualStates[dot.id] = { speaking: false, listening: true, blocked: false }; });
+      NdajeOrbit.setVisualStates(avatarVisualStates);
       appendDebateMessage({ speaker: "Chef", target: targetName, tag: "Question en séance", message: msg });
       input.value = "";
       try {
@@ -2488,12 +2501,22 @@
         const answers = Array.isArray(result.reponses) ? result.reponses : [];
         const valid = answers.filter((a) => targets.some((d) => d.id === a.dot_id) && typeof a.message === "string" && a.message.trim());
         if (new Set(valid.map(a => a.dot_id)).size !== targets.length || valid.length !== targets.length) throw new Error("Réponse incomplète. Réessaie la question.");
-        valid.forEach((a) => appendDebateMessage({ speaker: targets.find((d) => d.id === a.dot_id).name, dotId: a.dot_id, tag: "Réponse", message: a.message }));
+        const stepDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
+        for (const answer of valid) {
+          targets.forEach((dot) => { avatarVisualStates[dot.id] = { speaking: dot.id === answer.dot_id, listening: false, blocked: false }; });
+          NdajeOrbit.setVisualStates(avatarVisualStates);
+          appendDebateMessage({ speaker: targets.find((d) => d.id === answer.dot_id).name, dotId: answer.dot_id, tag: "Réponse", message: answer.message });
+          if (stepDelay) await new Promise((resolve) => setTimeout(resolve, stepDelay));
+        }
         if (currentSession === session) await upsertCurrentSessionInHistory({ confirmActions: false });
       } catch (err) {
         if (!input.value) input.value = msg;
         appendDebateMessage({ speaker: "Système", tag: "Interruption", blocked: true, message: err.message });
-      } finally { directQuestionBusy = false; send.disabled = false; void drainPendingSessionRequests(); }
+      } finally {
+        targets.forEach((dot) => { avatarVisualStates[dot.id] = { speaking: false, listening: false, blocked: false }; });
+        NdajeOrbit.setVisualStates(avatarVisualStates);
+        directQuestionBusy = false; send.disabled = false; void drainPendingSessionRequests();
+      }
     };
 
     function openDotsWorkshop() {
