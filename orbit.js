@@ -197,7 +197,7 @@
     const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
     const outer=Math.min(166,Math.max(42,width/2-60),Math.max(42,(height-132)/2));
-    const inner=outer*.72,spacing=58;
+    const inner=outer*.5,spacing=58;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
       point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
@@ -206,7 +206,7 @@
       let innerCount=Math.ceil(count/2),outerCount=count-innerCount;
       if(innerCount>innerCapacity){innerCount=innerCapacity;outerCount=count-innerCount;}
       if(inner<48 || outerCount>outerCapacity)return overflowGeometry(count,width);
-      return {height,cx:width/2,cy:height/2,showLabels:width>=430&&height>=420&&outer>=145&&inner>=104,
+      return {height,cx:width/2,cy:height/2,showLabels:width>=512&&height>=524&&outer>=196&&inner>=98,
         rings:[circle(inner,innerCount),circle(outer,outerCount)]};
     }
     const showLabels=count<=6?outer>=92:outer>=112;
@@ -262,13 +262,16 @@
     let idx=0;
     for(let ri=0;ri<g.rings.length && idx<dots.length;ri++){
       const r=g.rings[ri],n=Math.min(r.capacity,dots.length-idx);
+      const outerSeats=Math.max(1,g.rings[g.rings.length-1]?.capacity||n);
+      let divisorA=n,divisorB=outerSeats;
+      while(divisorB){const remainder=divisorA%divisorB;divisorA=divisorB;divisorB=remainder;}
+      const ringPhase=ri<g.rings.length-1?0.5/((n*outerSeats)/Math.max(1,divisorA)):0;
       for(let j=0;j<n;j++,idx++){
         const d=dots[idx],st=states[d.id]||{},b=el("button","ndaje-seat"+(st.speaking?" is-speaking":"")+(st.blocked?" is-blocked":""));
         b.type="button";b.setAttribute("aria-expanded",String(openSeat===d.id));b.setAttribute("aria-controls","seatActions");
         b.setAttribute("aria-label","Actions pour "+d.name+", "+(d.skills||d.role||""));
         b.title=d.name+" · "+(d.skills||d.role||"");b.append(makeIcon(d),el("span","orbit-name",d.name));
-        const outerSeats=Math.max(1,g.rings[g.rings.length-1]?.capacity||n);
-        const offset=j/n+(ri<g.rings.length-1?0.5/outerSeats:0),direction=1;
+        const offset=j/n+ringPhase,direction=1;
         movers.push({b,r,offset,direction});seats.set(d.id,b);layer.appendChild(b);
         b.onclick=()=>{openSeat=openSeat===d.id?null:d.id;updatePanel();};
       }
