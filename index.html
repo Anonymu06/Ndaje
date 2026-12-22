@@ -229,53 +229,114 @@
     .outcome-actions-list { padding-left:1rem; color:#514f5d; font-size:.75rem; line-height:1.55; list-style:decimal; }
     .outcome-plan-card { margin-top:.5rem; padding:.65rem .7rem; border:1px solid #e6e2d3; border-radius:.7rem; background:#f8f7f1; color:#514f5d; }
     .outcome-plan-card strong { color:#3e7764; }
+    .profile-menu { position:fixed; left:12px; bottom:84px; z-index:70; width:236px; padding:6px; border:1px solid #334155; border-radius:14px; background:#0b101e; box-shadow:0 18px 45px rgba(0,0,0,.35); }
+    .profile-menu.hidden { display:none!important; }
+    .profile-menu button { width:100%; display:flex; align-items:center; gap:.65rem; padding:.65rem .7rem; border:0; border-radius:9px; background:transparent; color:#e2e8f0; font-size:.76rem; text-align:left; cursor:pointer; }
+    .profile-menu button:hover,.profile-menu button:focus-visible { background:#1e293b; outline:none; }
+    .settings-tabbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; }
+    .settings-tabbar button { min-width:0; line-height:1.25; }
+    .file-shortcut { border:0; background:transparent; cursor:pointer; }
     @media (min-width: 1280px) {
       body { overflow:hidden; }
-      .dots-sidebar, .dots-sidebar.is-open { width:260px!important; max-width:none!important; box-shadow:none!important; }
-      .dots-sidebar:not(.is-open) .sidebar-expanded-content { display:flex!important; }
-      .dots-sidebar:not(.is-open) .sidebar-collapsed-content { display:none!important; }
-      #sidebarBackdrop, #closeSidebarBtn { display:none!important; }
-      main { height:100vh; min-height:0; overflow:hidden; padding-left:260px!important; }
-      .workspace-canvas {
-        width:100%; max-width:none; height:100%; margin:0; padding:14px 16px;
-        grid-template-columns:minmax(250px,.95fr) minmax(390px,1.4fr) minmax(285px,.95fr);
-        grid-template-rows:minmax(320px,.82fr) minmax(300px,1.18fr); gap:14px; align-items:stretch;
-      }
+      .dots-sidebar { width:56px!important; max-width:56px!important; box-shadow:none!important; }
+      .dots-sidebar.is-open { width:260px!important; max-width:min(260px,calc(100vw - 56px))!important; box-shadow:12px 0 36px rgba(0,0,0,.22)!important; }
+      .dots-sidebar:not(.is-open) .sidebar-expanded-content { display:none!important; }
+      .dots-sidebar.is-open .sidebar-expanded-content { display:flex!important; }
+      .dots-sidebar:not(.is-open) .sidebar-collapsed-content { display:flex!important; }
+      .dots-sidebar.is-open .sidebar-collapsed-content { display:none!important; }
+      #sidebarBackdrop { display:none!important; }
+      #closeSidebarBtn { display:flex!important; }
+      main { height:100vh; min-height:0; overflow:hidden; padding-left:56px!important; }
+      .workspace-canvas { width:100%; max-width:none; height:100%; margin:0; padding:12px;
+        grid-template-columns:minmax(0,1.02fr) minmax(0,1.1fr) minmax(0,.94fr);
+        grid-template-rows:minmax(0,1.1fr) minmax(0,.9fr); gap:14px; align-items:stretch; }
       .workspace-canvas > .ndaje-welcome { display:none; }
-      #missionSectionCard { grid-column:1; grid-row:1; min-height:0; margin:0; overflow-y:auto; }
+      #missionSectionCard { position:relative; z-index:4; grid-column:1; grid-row:1; min-height:0; margin:0; overflow:visible; gap:.65rem!important; padding:14px!important; }
+      #missionSectionCard .dot-selection-controls { width:100%; flex-wrap:nowrap; align-items:center; gap:.4rem!important; }
+      #missionSectionCard .dot-selection-controls label { min-width:0; flex:1; font-size:.68rem; line-height:1.25; }
+      .dot-selection-button { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; padding:0; border:1px solid #d5ddcf; border-radius:9px; background:#f7f8f1; color:#42624f; cursor:pointer; }
+      .dot-selection-button:hover { background:#e5eee1; }
+      .dot-selection-button:focus-visible { outline:2px solid #4c8d70; outline-offset:2px; }
+      #dotSelectionDetails { position:relative; flex:none; border:1px solid #e2e4d8; border-radius:11px; background:#f8f8f1; }
+      #dotSelectionDetails > summary { display:flex; align-items:center; gap:.45rem; padding:.55rem .65rem; color:#3d5b49; font-size:.72rem; font-weight:650; cursor:pointer; list-style:none; }
+      #dotSelectionDetails > summary::-webkit-details-marker { display:none; }
+      #dotSelectionDetails > summary::after { content:"⌄"; margin-left:auto; color:#71816f; font-size:1rem; }
+      #selectedDotsCount { color:#70796d; font-size:.66rem; font-weight:500; }
+      #dotsChipsArea { display:flex; flex-wrap:wrap; gap:.35rem; }
+      #dotSelectionDetails[open] #dotsChipsArea { position:absolute; z-index:15; top:calc(100% + 5px); left:0; right:0; padding:.65rem; border:1px solid #d8dfd3; border-radius:12px; background:#fffdf8; box-shadow:0 16px 34px rgba(43,53,44,.18); }
+      .ndaje-roster-entry { padding:.45rem .55rem; }
+      .ndaje-roster-entry small { display:none; }
+      .ndaje-roster-button { padding:.45rem .58rem; font-size:.67rem; white-space:nowrap; }
+      #missionInput { min-height:62px; height:62px; resize:none; padding:.65rem 2.75rem .65rem .75rem; }
+      #missionSectionCard .voice-input-wrap { width:100%; min-width:0; }
+      #missionSectionCard > details { padding:.55rem .65rem!important; }
+      #missionSectionCard > details > summary { font-size:.7rem; }
+      #startReflectiveBtn { min-height:40px; padding:.6rem .8rem; }
+      #startDirectBtn { min-height:36px; padding:.5rem .8rem; }
+      #missionSectionCard .file-shortcut { display:none; }
       .workspace-panels { display:contents; }
-      .orbit-panel { grid-column:2; grid-row:1; min-height:0; margin:0; display:flex; flex-direction:column; overflow:hidden; }
-      .orbit-panel #orbitStage { flex:1; width:100%; min-height:260px; height:clamp(260px,38vh,490px)!important; }
-      .orbit-panel #orbitNodesLayer { min-height:0!important; }
-      .orbit-panel #orbitNodesLayer { min-height:0!important; }
-      .orbit-panel .table-hint { margin-top:.45rem; font-size:.68rem; }
-      .orbit-panel { position:relative; }
-      .orbit-panel .seat-actions { position:absolute; z-index:6; left:20px; right:20px; bottom:46px; margin:0; box-shadow:0 12px 28px rgba(30,38,33,.18); }
+      .orbit-panel { position:relative; grid-column:2; grid-row:1; min-height:0; margin:0; padding:14px!important; display:flex; flex-direction:column; overflow:hidden; }
+      .orbit-panel > div:first-child { flex:none; margin-bottom:.35rem!important; }
+      .orbit-panel #orbitStage { flex:1; width:100%; min-height:0!important; max-height:100%; height:auto!important; }
+      .orbit-panel #orbitNodesLayer { min-height:0!important; max-height:100%; }
+      .orbit-panel .table-hint { flex:none; margin-top:.35rem; font-size:.66rem; line-height:1.35; }
+      .orbit-panel .orbit-motion { position:absolute; z-index:5; left:24px; bottom:24px; margin:0; }
+      .orbit-panel .seat-actions { position:absolute; z-index:6; left:16px; right:16px; bottom:42px; margin:0; box-shadow:0 12px 28px rgba(30,38,33,.18); }
+      #orbitStage .ndaje-seat { width:0; height:0; min-height:0; transform:none!important; }
+      #orbitStage .ndaje-seat:not(:disabled):active { transform:none!important; }
+      #orbitStage .orbit-mark { position:absolute; left:0; top:0; width:42px; height:42px; flex:0 0 42px; border-radius:50%; transform:translate(-50%,-50%); }
+      #orbitStage .orbit-mark svg { width:36px; height:36px; }
+      #orbitStage .orbit-name { position:absolute; left:var(--label-x,0px); top:var(--label-y,34px); max-width:96px; padding:3px 7px; border:1px solid #2d3b52; border-radius:999px; background:#0c1424; color:#f3f6fa; font-size:10px; line-height:1.15; text-align:center; transform:translate(-50%,-50%); }
+      .orbit-panel #orbitStage .orbit-core { width:clamp(62px,17%,82px); height:auto; aspect-ratio:1; border-radius:50%; gap:3px; }
+      .orbit-panel #orbitStage .orbit-core strong { font-size:11px; }
+      .orbit-panel #blockingCountPill { font-size:9px!important; padding:2px 4px!important; }
+      #orbitStage .ndaje-seat:focus-visible .orbit-mark { outline:2px solid #92d9bd; outline-offset:3px; }
       #missingInfoDock { grid-column:1 / span 2; grid-row:2; align-self:start; z-index:3; }
       #missingInfoDock:not(.hidden) ~ .discussion-panel { visibility:hidden; }
       .discussion-panel { grid-column:1 / span 2; grid-row:2; min-height:0; margin:0; overflow:hidden; display:flex; flex-direction:column; }
-      .discussion-panel #debateLogFeed { order:1; flex:1; min-height:80px; max-height:none!important; overflow:auto; }
-      .discussion-panel #directInterventionBox { order:2; flex:none; display:grid; grid-template-columns:minmax(165px,210px) minmax(0,1fr) auto; align-items:center; gap:.55rem; padding:.55rem; }
-      .discussion-panel #directInterventionBox > div:first-child { display:block; margin:0; }
+      .discussion-panel #debateLogFeed { order:1; flex:1; min-height:0; max-height:none!important; overflow:auto; }
+      .discussion-panel #directInterventionBox { order:2; flex:none; display:grid; grid-template-columns:minmax(145px,190px) minmax(0,1fr) auto; align-items:center; gap:.5rem; padding:.5rem; }
+      .discussion-panel #directInterventionBox > div:first-child { display:block; margin:0; min-width:0; }
       .discussion-panel #directInterventionBox > div:first-child label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
       .discussion-panel #directTargetSelect { width:100%; height:44px; }
-      .discussion-panel #directReplyInput { height:44px; min-height:44px; resize:none; padding:.7rem .75rem; }
+      .discussion-panel #directInterventionBox .voice-input-wrap { width:100%; min-width:0; height:48px; }
+      .discussion-panel #directReplyInput { box-sizing:border-box; width:100%; min-width:0; height:48px; min-height:48px; resize:none; overflow-y:hidden; padding:.7rem 2.65rem .7rem .75rem; }
+      .discussion-panel #directInterventionBox .voice-input-wrap > button { right:7px; bottom:8px; width:30px; height:30px; }
       .discussion-panel #directInterventionBox > div:last-child { margin:0; }
-      .discussion-panel #sendDirectReplyBtn { min-width:136px; padding:.7rem 1rem; }
+      .discussion-panel #sendDirectReplyBtn { min-width:136px; min-height:44px; padding:.65rem .9rem; white-space:nowrap; }
       #outcomePanel { grid-column:3; grid-row:1 / span 2; min-height:0; margin:0; overflow:hidden; display:flex; flex-direction:column; }
-      .outcome-tabs { display:flex; gap:.2rem; flex:none; border-bottom:1px solid rgba(148,163,184,.16); }
-      .outcome-tab { flex:1; padding:.65rem .3rem; border:0; border-bottom:2px solid transparent; background:transparent; color:#746f76; font-size:.7rem; font-weight:650; cursor:pointer; }
+      .outcome-tabs { display:flex; gap:.15rem; flex:none; border-bottom:1px solid rgba(148,163,184,.16); }
+      .outcome-tab { flex:1; min-width:0; padding:.62rem .2rem; border:0; border-bottom:2px solid transparent; background:transparent; color:#746f76; font-size:.63rem; line-height:1.2; font-weight:700; cursor:pointer; }
       .outcome-tab:hover { color:#35453c; }
       .outcome-tab.is-active { color:#315e52; border-bottom-color:#4c8d70; }
       .outcome-tab:focus-visible { outline:2px solid #69c9a4; outline-offset:-2px; border-radius:.5rem; }
-      #outcomePanel h2.outcome-pane-title { margin:0 0 .65rem; color:#39645a!important; font-size:.85rem!important; }
-      .outcome-pane { display:none; min-height:0; overflow-y:auto; padding-top:.8rem; }
-      .outcome-pane.is-active { display:block; }
+      #outcomePanel h2.outcome-pane-title { margin:0 0 .55rem; color:#39645a!important; font-size:.84rem!important; }
+      .outcome-pane { display:none; flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding-top:.7rem; }
+      .outcome-pane.is-active { display:flex; flex-direction:column; }
       .outcome-pane + .outcome-pane { margin-top:0; }
-      #deliverablePane .file-studio { margin-top:1rem; padding:.8rem; }
-      #deliverablePane .file-studio > p:first-of-type { font-size:.7rem; }
+      #decisionPane .outcome-download-btn { margin-top:auto; }
+      #actionsPane #actionsContainer { flex:none; }
+      #actionsPane #actionPlanContainer { min-height:0; }
+      #actionsPane .action-plan-details { margin-top:.65rem; }
+      #actionsPane .action-plan-details > summary { padding:.6rem .7rem; border:1px solid #dce2d7; border-radius:10px; background:#f6f7f0; color:#3c5a49; font-size:.72rem; font-weight:650; cursor:pointer; }
+      #actionsPane .outcome-actions-list { line-height:1.42; }
+      #deliverablePane { gap:.55rem; }
+      #deliverablePane .file-studio-details { flex:none; margin-top:.2rem; }
+      #deliverablePane .file-studio-details > summary { padding:.65rem .75rem; border:1px solid #d9e1d4; border-radius:11px; background:#f1f5ed; color:#355846; font-size:.74rem; font-weight:700; cursor:pointer; }
+      #deliverablePane .file-studio { margin-top:.45rem; padding:.7rem; gap:.45rem; }
+      #deliverablePane .file-studio > p:first-of-type { font-size:.68rem; }
+      #deliverablePane #fileRequest { min-height:52px; max-height:84px; }
+      #deliverablePane .deliverable-details > summary { padding:.55rem .7rem; border:1px solid #dce2d7; border-radius:10px; background:#f6f7f0; color:#3c5a49; font-size:.72rem; font-weight:650; cursor:pointer; }
+      #deliverablePane #deliverableBox { margin-top:.4rem; }
     }
-  </style>
+    @media (min-width: 1280px) and (max-height: 760px) {
+      .workspace-canvas { grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr); }
+      #missionSectionCard { gap:.5rem!important; }
+      #missionInput { min-height:54px; height:54px; }
+      .orbit-panel { padding:11px!important; }
+      .orbit-panel .table-hint { font-size:.62rem; }
+      #outcomePanel { padding:12px!important; }
+    }  </style>
   <link rel="stylesheet" href="./workspace.css">
   <script src="./deliverables.js"></script>
   <script src="./orbit.js"></script>
@@ -298,8 +359,11 @@
         <button id="quickTasksBtnCollapsed" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-800/80 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer" title="Engagements et agenda">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
         </button>
+        <button id="quickShareBtnCollapsed" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-800/80 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer" title="Partager le Ndaje">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M5 14v5h14v-5"></path></svg>
+        </button>
       </div>
-      <button id="openAccountBtnCollapsed" type="button" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center cursor-pointer" title="Compte & Réglages">
+      <button id="openAccountBtnCollapsed" type="button" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center cursor-pointer" title="Compte et réglages" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenuPopover">
         <span id="collapsedAvatarSlot" class="flex items-center justify-center text-xs font-bold">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </span>
@@ -335,6 +399,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-400 shrink-0"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
           <span>Engagements et agenda</span>
         </button>
+        <button id="navShareBtn" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-xs font-semibold text-white border border-slate-800 transition cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400 shrink-0"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M5 14v5h14v-5"></path></svg>
+          <span>Partager le Ndaje</span>
+        </button>
       </div>
 
       <div class="flex-1 min-h-0 flex flex-col pt-2 border-t border-slate-800/80">
@@ -347,17 +415,19 @@
         </div>
       </div>
 
-      <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-        <button id="openAccountFromDrawerBtn" type="button" class="flex-1 flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-800/80 text-left cursor-pointer min-w-0">
+      <div class="pt-2 border-t border-slate-800/80">
+        <button id="openAccountFromDrawerBtn" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-slate-800/80 text-left cursor-pointer min-w-0" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenuPopover">
           <span id="drawerAvatarBadge" class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center shrink-0">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           </span>
-          <span id="drawerProfileName" class="text-xs font-medium text-slate-200 truncate">Compte</span>
-        </button>
-        <button id="openSettingsFromDrawerBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer shrink-0" title="Réglages">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span id="drawerProfileName" class="flex-1 text-xs font-medium text-slate-200 truncate">Compte</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
         </button>
       </div>
+    </div>
+    <div id="profileMenuPopover" class="profile-menu hidden" role="menu" aria-label="Compte et réglages">
+      <button id="profileAccountBtn" type="button" role="menuitem"><span aria-hidden="true">◉</span><span>Compte</span></button>
+      <button id="profileSettingsBtn" type="button" role="menuitem"><span aria-hidden="true">⚙</span><span>Réglages</span></button>
     </div>
   </aside>
 
@@ -488,15 +558,18 @@
               <input id="autoSelectToggle" type="checkbox" checked="" class="rounded bg-slate-900 border-slate-700 text-sky-500">
               <span>Choix automatique des Dots</span>
             </label>
-            <button id="btnAllDots" type="button" class="dot-selection-button">Tout le monde</button>
-            <button id="btnClearDots" type="button" class="dot-selection-button">Personne</button>
+            <button id="btnAllDots" type="button" class="dot-selection-button" aria-label="Sélectionner tout le monde" title="Tout le monde"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="10" cy="7" r="4"></circle><path d="M20 8v6M23 11h-6"></path></svg></button>
+            <button id="btnClearDots" type="button" class="dot-selection-button" aria-label="Ne sélectionner personne" title="Personne"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg></button>
           </div>
         </div>
 
-        <div id="dotsChipsArea" class="flex flex-wrap gap-1.5" role="group" aria-label="Sélection des Dots"></div>
+        <details id="dotSelectionDetails">
+          <summary><span>Participants</span><span id="selectedDotsCount">0 sélectionné</span></summary>
+          <div id="dotsChipsArea" class="flex flex-wrap gap-1.5" role="group" aria-label="Sélection des Dots"></div>
+        </details>
         <div class="ndaje-roster-entry">
-          <span><strong id="dotRosterCountText">11 Dots</strong><small>Choisis qui participe à ce Ndaje.</small></span>
-          <button id="manageDotsBtn" type="button" class="ndaje-roster-button">Personnaliser les Dots <span aria-hidden="true">↗</span></button>
+          <span><strong id="dotRosterCountText">11 Dots</strong><small>Dans ta constellation</small></span>
+          <button id="manageDotsBtn" type="button" class="ndaje-roster-button">Atelier des Dots <span aria-hidden="true">↗</span></button>
         </div>
 
         <div>
@@ -537,7 +610,7 @@
           <button id="startDirectBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 font-medium text-xs border border-slate-800 transition cursor-pointer">
             Réponse rapide · une synthèse
           </button>
-          <a class="file-shortcut" href="#fileStudioTitle">Créer un livrable Word, Excel ou PowerPoint</a>
+          <button id="openFileStudioShortcutBtn" type="button" class="file-shortcut">Préparer un livrable <span aria-hidden="true">↗</span></button>
         </div>
       </section>
 
@@ -603,7 +676,8 @@
 
         <section id="outcomePanel" class="outcome-panel glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 border-emerald-500/25" aria-label="Résultats du Ndaje">
           <div id="outcomeTabs" class="outcome-tabs" role="tablist" aria-label="Résultats de la réunion">
-            <button id="outcomeTabDecision" class="outcome-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="decisionPane" tabindex="0" data-outcome-tab="decision">Décision</button>
+            <button id="outcomeTabDecision" class="outcome-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="decisionPane" tabindex="0" data-outcome-tab="decision">Décisions</button>
+            <button id="outcomeTabActions" class="outcome-tab" type="button" role="tab" aria-selected="false" aria-controls="actionsPane" tabindex="-1" data-outcome-tab="actions">Prochaines étapes</button>
             <button id="outcomeTabDeliverable" class="outcome-tab" type="button" role="tab" aria-selected="false" aria-controls="deliverablePane" tabindex="-1" data-outcome-tab="deliverable">Livrable</button>
           </div>
 
@@ -613,39 +687,46 @@
               <p class="text-slate-400 italic">La décision apparaîtra ici après le Ndaje.</p>
             </div>
             <div id="analysisContainer" class="analysis-summary"></div>
-            <div class="outcome-section">
-              <h3 class="outcome-section-title">Prochaines étapes</h3>
-              <div id="actionsContainer">
-                <p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>
-              </div>
-              <div id="actionPlanContainer"></div>
-            </div>
             <button id="downloadPvBtn" type="button" class="outcome-download-btn">Télécharger le compte-rendu</button>
           </section>
 
-          <section id="deliverablePane" class="outcome-pane" role="tabpanel" aria-labelledby="outcomeTabDeliverable" aria-hidden="false">
+          <section id="actionsPane" class="outcome-pane" role="tabpanel" aria-labelledby="outcomeTabActions" aria-hidden="true">
+            <h2 class="outcome-pane-title">Prochaines étapes</h2>
+            <div id="actionsContainer">
+              <p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>
+            </div>
+            <details id="actionPlanDetails" class="action-plan-details hidden"><summary>Afficher le plan détaillé</summary><div id="actionPlanContainer"></div></details>
+          </section>
+
+          <section id="deliverablePane" class="outcome-pane" role="tabpanel" aria-labelledby="outcomeTabDeliverable" aria-hidden="true">
             <h2 class="outcome-pane-title">Livrable de la réunion</h2>
             <div class="flex items-center gap-2 mb-2">
               <button id="copyDeliverableBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-semibold cursor-pointer">Copier</button>
               <button id="exportDeliverableDocBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold cursor-pointer">Télécharger (.txt)</button>
             </div>
-            <div id="deliverableBox" class="hidden rounded-xl bg-[#04060e] border border-sky-500/30 p-3.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1.5">Livrable exécutif</div>
-              <pre id="deliverableContent" class="text-xs text-sky-100/95 font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
-            </div>
-            <section class="glass-panel file-studio rounded-2xl p-4 sm:p-5 flex flex-col" aria-labelledby="fileStudioTitle">
-              <h3 id="fileStudioTitle">Créer un document</h3>
-              <p>Prépare un document Word, un budget Excel ou une présentation PowerPoint à partir de la réunion.</p>
-              <label for="fileRequest" class="text-xs font-semibold">Demande du livrable</label>
-              <textarea id="fileRequest" rows="3" placeholder="Exemple · Prépare un budget prévisionnel pour un événement de 80 personnes. Laisse vide pour reprendre le sujet du Ndaje."></textarea>
-              <label class="inline-flex items-center gap-2 text-xs"><input id="fileUseContext" type="checkbox" checked> Utiliser la réunion ouverte et les documents joints</label>
-              <div class="file-form">
-                <div><label for="fileKind">Format</label><select id="fileKind"><option value="word">Word · .docx</option><option value="excel">Excel · .xlsx</option><option value="powerpoint">PowerPoint · .pptx</option></select></div>
-                <button id="generateFileBtn" type="button" class="file-action primary">Générer le livrable</button>
+            <details class="deliverable-details hidden">
+              <summary>Afficher le texte complet du livrable</summary>
+              <div id="deliverableBox" class="hidden rounded-xl bg-[#04060e] border border-sky-500/30 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1.5">Livrable exécutif</div>
+                <pre id="deliverableContent" class="text-xs text-sky-100/95 font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
               </div>
-              <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
-              <div id="fileList" class="file-list" aria-label="Livrables enregistrés"></div>
-            </section>
+            </details>
+            <details id="fileStudioDetails" class="file-studio-details">
+              <summary>Créer un document à partir du Ndaje</summary>
+              <section class="glass-panel file-studio rounded-2xl p-4 sm:p-5 flex flex-col" aria-labelledby="fileStudioTitle">
+                <h3 id="fileStudioTitle">Créer un document</h3>
+                <p>Prépare un document Word, un budget Excel ou une présentation PowerPoint à partir de la réunion.</p>
+                <label for="fileRequest" class="text-xs font-semibold">Demande du livrable</label>
+                <textarea id="fileRequest" rows="3" placeholder="Exemple · Prépare un budget prévisionnel pour un événement de 80 personnes. Laisse vide pour reprendre le sujet du Ndaje."></textarea>
+                <label class="inline-flex items-center gap-2 text-xs"><input id="fileUseContext" type="checkbox" checked> Utiliser la réunion ouverte et les documents joints</label>
+                <div class="file-form">
+                  <div><label for="fileKind">Format</label><select id="fileKind"><option value="word">Word · .docx</option><option value="excel">Excel · .xlsx</option><option value="powerpoint">PowerPoint · .pptx</option></select></div>
+                  <button id="generateFileBtn" type="button" class="file-action primary">Générer le livrable</button>
+                </div>
+                <p id="fileStatus" class="file-status" role="status" aria-live="polite"></p>
+                <div id="fileList" class="file-list" aria-label="Livrables enregistrés"></div>
+              </section>
+            </details>
           </section>
         </section>
       </div>
@@ -696,10 +777,22 @@
         <h3 class="text-sm font-bold text-white">Réglages</h3>
         <button id="closeSettingsModalBtn" type="button" class="text-slate-400 hover:text-white text-lg cursor-pointer">×</button>
       </div>
-      <div class="flex gap-1.5 bg-[#050811] p-1 rounded-xl border border-slate-800 text-xs">
-        <button data-tab="tabCloud" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500/20 text-sky-200 font-semibold cursor-pointer">Compte</button>
-        <button data-tab="tabAccess" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Contexte</button>
-        <button data-tab="tabExport" type="button" class="settings-tab flex-1 py-1.5 px-2.5 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Sauvegarde &amp; import</button>
+      <div class="settings-tabbar bg-[#050811] p-1 rounded-xl border border-slate-800 text-xs">
+        <button data-tab="tabCloud" type="button" class="settings-tab py-1.5 px-2 rounded-lg bg-sky-500/20 text-sky-200 font-semibold cursor-pointer">Compte</button>
+        <button data-tab="tabDots" type="button" class="settings-tab py-1.5 px-2 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Atelier des Dots</button>
+        <button data-tab="tabAccess" type="button" class="settings-tab py-1.5 px-2 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Contexte</button>
+        <button data-tab="tabExport" type="button" class="settings-tab py-1.5 px-2 rounded-lg text-slate-400 hover:text-white font-medium cursor-pointer">Sauvegarde &amp; import</button>
+      </div>
+      <div id="tabDots" class="settings-pane hidden space-y-3">
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-slate-200">Ta constellation</label>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Modifie les compétences, le comportement et l’icône de chaque Dot. Les changements sont enregistrés dans ta constellation et inclus dans les sauvegardes.</p>
+          <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#050811] p-3">
+            <span class="text-xs text-slate-300">Dots disponibles</span>
+            <strong id="dotRosterTotalBadge" class="text-xs text-emerald-300">11</strong>
+          </div>
+          <button id="openDotsWorkshopFromSettingsBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold cursor-pointer">Ouvrir l’Atelier des Dots</button>
+        </div>
       </div>
       <div id="tabAccess" class="settings-pane space-y-3">
         <div class="pt-3 border-t border-slate-800 space-y-2">
@@ -743,7 +836,7 @@
         </div>
       </div>
       <div id="tabExport" class="settings-pane hidden space-y-3">
-        <p class="text-xs text-slate-300 leading-relaxed">Télécharge une sauvegarde de ton historique.</p>
+        <p class="text-xs text-slate-300 leading-relaxed">Sauvegarde et restaure tes réunions, tes engagements et ta constellation de Dots.</p>
         <div class="flex gap-2">
           <button id="exportJsonBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 cursor-pointer">Télécharger ma sauvegarde (.json)</button>
           <label class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-medium border border-slate-700 text-center cursor-pointer">Restaurer une sauvegarde (.json)<input id="importJsonInput" type="file" accept=".json" class="hidden"></label>
@@ -1476,7 +1569,7 @@
 
     let activeOutcomeTab = "decision";
     function setOutcomeTab(tabName, focus = false) {
-      const keys = ["decision", "deliverable"];
+      const keys = ["decision", "actions", "deliverable"];
       if (!keys.includes(tabName)) return;
       activeOutcomeTab = tabName;
       const desktop = window.matchMedia("(min-width: 1280px)").matches;
@@ -1590,11 +1683,9 @@
       }
 
       const plan = Array.isArray(analysis?.plan) ? analysis.plan : [];
+      const planDetails = document.getElementById("actionPlanDetails");
+      if (planDetails) { planDetails.classList.toggle("hidden", !plan.length); planDetails.open = false; }
       if (plan.length) {
-        const heading = document.createElement("h3");
-        heading.className = "text-xs font-semibold text-slate-300 mt-3";
-        heading.textContent = "Plan détaillé";
-        planContainer.appendChild(heading);
         plan.forEach((entry) => {
           const card = document.createElement("div");
           card.className = "outcome-plan-card text-xs text-slate-300";
@@ -1613,6 +1704,7 @@
       const hasDeliverable = Boolean(currentSession.deliverable.trim());
       document.getElementById("deliverableContent").textContent = currentSession.deliverable;
       document.getElementById("deliverableBox").classList.toggle("hidden", !hasDeliverable);
+      document.querySelector(".deliverable-details").classList.toggle("hidden", !hasDeliverable);
       document.getElementById("copyDeliverableBtn").classList.toggle("hidden", !hasDeliverable);
       document.getElementById("exportDeliverableDocBtn").classList.toggle("hidden", !hasDeliverable);
       setOutcomeTab("decision");
@@ -1777,6 +1869,8 @@
       const targetSelect = document.getElementById("directTargetSelect");
       const previousTarget = targetSelect.value;
       chipsArea.replaceChildren();
+      const selectedCount = document.getElementById("selectedDotsCount");
+      if (selectedCount) selectedCount.textContent = selectedDotIds.length + " sélectionné" + (selectedDotIds.length === 1 ? "" : "s");
       targetSelect.replaceChildren(new Option("Tous les Dots convoqués", "all"));
       DOTS_META.forEach((dot) => {
         const active = selectedDotIds.includes(dot.id);
@@ -1980,6 +2074,14 @@
       document.getElementById("shareLinkOutput").value = `${window.location.origin}${window.location.pathname}?meeting=${encodeURIComponent(sessionObj.id)}`;
       document.getElementById("shareSessionModal").classList.remove("hidden");
     }
+    function openShareCurrentSession() {
+      if (activeShareRole === "viewer") { showToast("Mode Observateur : partage indisponible."); return; }
+      const sessionId = currentSession.sessionId;
+      const session = Array.isArray(appState.decisions_et_alertes) ? appState.decisions_et_alertes.find((item) => item.id === sessionId) : null;
+      if (!session) { showToast("Enregistre d’abord une décision pour partager ce Ndaje."); return; }
+      closeSidebar();
+      openShareModalForSession(session);
+    }
 
     document.getElementById("copyShareLinkBtn").onclick = () => {
       const linkInput = document.getElementById("shareLinkOutput");
@@ -2087,10 +2189,14 @@
     const sidebarEl = document.getElementById("studioSidebar"), sidebarBackdrop = document.getElementById("sidebarBackdrop"), tasksModal = document.getElementById("tasksCenterModal");
     let sidebarPinned = false;
     const openSidebar = () => { sidebarEl.classList.add("is-open"); sidebarBackdrop.classList.remove("hidden"); };
-    const closeSidebar = () => { sidebarPinned = false; closeSessionMenu(); sidebarEl.classList.remove("is-open"); sidebarBackdrop.classList.add("hidden"); };
+    const closeSidebar = () => {
+      sidebarPinned = false; closeSessionMenu(); sidebarEl.classList.remove("is-open"); sidebarBackdrop.classList.add("hidden");
+      const menu = document.getElementById("profileMenuPopover");
+      if (menu) { menu.classList.add("hidden"); document.querySelectorAll('[aria-controls="profileMenuPopover"]').forEach((trigger) => trigger.setAttribute("aria-expanded", "false")); }
+    };
     const openTasksCenterModal = () => { renderCommitmentsModal(); tasksModal.classList.remove("hidden"); };
     const closeTasksCenterModal = () => tasksModal.classList.add("hidden");
-    const goToNewMeetingTheme = () => { activeShareRole = "owner"; activeSharedMeetingId = null; applySharedRolePermissions(); clearAllTimers(); closeSidebar(); closeTasksCenterModal(); currentSession = { sessionId: null, title: "", pinned: false, mission: "", dots: [], durationMinutes: 0, mode: "with_user", currentPhase: 0, transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null, analysis: null }; document.getElementById("missionInput").value = ""; document.getElementById("debateLogFeed").innerHTML = `<p class="text-xs text-slate-500 italic p-2">Écris ton nouveau thème de réunion ci-dessous.</p>`; document.getElementById("syntheseContainer").innerHTML = `<p class="text-slate-400 italic">La décision apparaîtra ici après le Ndaje.</p>`; document.getElementById("analysisContainer").replaceChildren(); document.getElementById("actionsContainer").innerHTML = `<p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>`; document.getElementById("actionPlanContainer").replaceChildren(); document.getElementById("deliverableContent").textContent = ""; document.getElementById("deliverableBox").classList.add("hidden"); document.getElementById("copyDeliverableBtn").classList.add("hidden"); document.getElementById("exportDeliverableDocBtn").classList.add("hidden"); setOutcomeTab("decision"); document.getElementById("chronoLabel").textContent = "Nouvelle réunion"; document.getElementById("missionInput").focus(); };
+    const goToNewMeetingTheme = () => { activeShareRole = "owner"; activeSharedMeetingId = null; applySharedRolePermissions(); clearAllTimers(); closeSidebar(); closeTasksCenterModal(); currentSession = { sessionId: null, title: "", pinned: false, mission: "", dots: [], durationMinutes: 0, mode: "with_user", currentPhase: 0, transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null, analysis: null }; document.getElementById("missionInput").value = ""; document.getElementById("debateLogFeed").innerHTML = `<p class="text-xs text-slate-500 italic p-2">Écris ton nouveau thème de réunion ci-dessous.</p>`; document.getElementById("syntheseContainer").innerHTML = `<p class="text-slate-400 italic">La décision apparaîtra ici après le Ndaje.</p>`; document.getElementById("analysisContainer").replaceChildren(); document.getElementById("actionsContainer").innerHTML = `<p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>`; document.getElementById("actionPlanContainer").replaceChildren(); document.getElementById("actionPlanDetails").classList.add("hidden"); document.getElementById("actionPlanDetails").open = false; document.getElementById("deliverableContent").textContent = ""; document.getElementById("deliverableBox").classList.add("hidden"); document.querySelector(".deliverable-details").classList.add("hidden"); document.querySelector(".deliverable-details").open = false; document.getElementById("copyDeliverableBtn").classList.add("hidden"); document.getElementById("exportDeliverableDocBtn").classList.add("hidden"); setOutcomeTab("decision"); document.getElementById("chronoLabel").textContent = "Nouvelle réunion"; document.getElementById("missionInput").focus(); };
 
     sidebarEl.addEventListener("mouseenter", () => { if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) openSidebar(); });
     sidebarEl.addEventListener("mouseleave", () => { if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) closeSidebar(); });
@@ -2102,6 +2208,8 @@
     document.getElementById("navNewMeetingBtn").onclick = goToNewMeetingTheme;
     document.getElementById("quickNewBtnCollapsed").onclick = goToNewMeetingTheme;
     document.getElementById("navTasksModalBtn").onclick = () => { closeSidebar(); openTasksCenterModal(); };
+    document.getElementById("navShareBtn").onclick = openShareCurrentSession;
+    document.getElementById("quickShareBtnCollapsed").onclick = openShareCurrentSession;
     document.getElementById("quickTasksBtnCollapsed").onclick = openTasksCenterModal;
     document.getElementById("closeTasksModalBtn").onclick = closeTasksCenterModal;
     tasksModal.onclick = (e) => { if (e.target === tasksModal) closeTasksCenterModal(); };
@@ -2132,18 +2240,38 @@
         btn.classList.toggle("font-medium", !active);
       });
     }
+    const profileMenuEl = document.getElementById("profileMenuPopover");
+    const profileTriggers = [document.getElementById("openAccountBtnCollapsed"), document.getElementById("openAccountFromDrawerBtn")];
+    function closeProfileMenu() {
+      profileMenuEl.classList.add("hidden");
+      profileTriggers.forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
+    }
+    function toggleProfileMenu(event) {
+      event.stopPropagation();
+      const opening = profileMenuEl.classList.contains("hidden");
+      if (opening) { sidebarPinned = true; openSidebar(); }
+      profileMenuEl.classList.toggle("hidden", !opening);
+      profileTriggers.forEach((trigger) => trigger.setAttribute("aria-expanded", String(opening)));
+    }
     function openSettingsModal(tabId = "tabCloud") {
+      closeProfileMenu();
       closeSidebar();
       document.getElementById("customDisplayNameInput").value = getCustomDisplayName();
       document.getElementById("userContextInput").value = getUserContext();
       document.getElementById("settingsModal").classList.remove("hidden");
       setSettingsTab(tabId);
     }
-    document.getElementById("openAccountBtnCollapsed").onclick = () => openSettingsModal("tabCloud");
-    document.getElementById("openAccountFromDrawerBtn").onclick = () => openSettingsModal("tabCloud");
-    document.getElementById("openSettingsFromDrawerBtn").onclick = () => openSettingsModal("tabAccess");
+    profileTriggers.forEach((trigger) => trigger.onclick = toggleProfileMenu);
+    document.getElementById("profileAccountBtn").onclick = () => openSettingsModal("tabCloud");
+    document.getElementById("profileSettingsBtn").onclick = () => openSettingsModal("tabDots");
+    document.getElementById("openDotsWorkshopFromSettingsBtn").onclick = () => openDotsWorkshop();
+    document.getElementById("openFileStudioShortcutBtn").onclick = () => { setOutcomeTab("deliverable"); document.getElementById("fileStudioDetails").open = true; };
     document.getElementById("closeSettingsModalBtn").onclick = () => document.getElementById("settingsModal").classList.add("hidden");
     document.querySelectorAll(".settings-tab").forEach((btn) => btn.onclick = () => setSettingsTab(btn.dataset.tab));
+    document.addEventListener("click", (event) => {
+      if (!profileMenuEl.classList.contains("hidden") && !profileMenuEl.contains(event.target) && !profileTriggers.some((trigger) => trigger.contains(event.target))) closeProfileMenu();
+    });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeProfileMenu(); });
 
     document.getElementById("saveUserContextBtn").onclick = () => {
       const v = document.getElementById("userContextInput").value.trim().slice(0, 1500);
@@ -2241,11 +2369,12 @@
       } finally { directQuestionBusy = false; send.disabled = false; }
     };
 
-        document.getElementById("manageDotsBtn").onclick = () => {
+    function openDotsWorkshop() {
       if (activeShareRole === "viewer") { showToast("Mode Observateur : lecture seule."); return; }
       if (!DOTS_META.some((d) => d.id === editingDotId)) editingDotId = DOTS_META[0]?.id || "";
       renderDotsManager(); document.getElementById("dotsManagerModal").classList.remove("hidden");
-    };
+    }
+    document.getElementById("manageDotsBtn").onclick = openDotsWorkshop;
     document.getElementById("closeDotsManagerBtn").onclick = async () => {
       if (!await saveCurrentDot()) return;
       document.getElementById("dotsManagerModal").classList.add("hidden");
@@ -2495,7 +2624,7 @@
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       ["missionInput", "missingReplyInput", "directReplyInput"].forEach((id) => {
         const field = document.getElementById(id); if (!field) return;
-        const wrap = document.createElement("div"); wrap.className = "relative";
+        const wrap = document.createElement("div"); wrap.className = "relative voice-input-wrap";
         field.parentNode.insertBefore(wrap, field); wrap.appendChild(field); field.style.paddingRight = "2.75rem";
         const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "🎤";
         btn.setAttribute("aria-label", "Dictée vocale"); btn.title = "Dictée vocale";
