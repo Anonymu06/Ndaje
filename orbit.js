@@ -196,19 +196,19 @@
   function geometry(count,width,availableHeight=null) {
     const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
     const compact=width<380 || Boolean(boundedHeight&&boundedHeight<310);
-    const heightLimitedOuter=boundedHeight?Math.max(42,(boundedHeight-86)/2):160;
-    const widthLimitedOuter=Math.max(42,width/2-82);
+    const heightLimitedOuter=boundedHeight?Math.max(42,(boundedHeight-88)/2):160;
+    const widthLimitedOuter=Math.max(42,width/2-76);
     const outer=Math.min(160,heightLimitedOuter,widthLimitedOuter);
-    const inner=outer*.86,spacing=compact?50:70;
+    const inner=outer*.58,spacing=compact?52:60;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
-    if(inner<36 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
+    const outerCapacity=capacity(outer),innerCapacity=capacity(inner);
+    if(inner<36 || count>innerCapacity+outerCapacity)return overflowGeometry(count,width);
     const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
       point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
-    const innerCount=Math.min(capacity(inner),Math.max(0,Math.ceil(count*.42)));
-    const assignedInner=Math.max(innerCount,count-capacity(outer));
+    const innerCount=Math.max(0,count-outerCapacity);
     const height=boundedHeight||Math.max(270,Math.ceil(outer*2+94));
     return {height,cx:width/2,cy:height/2,rings:[
-      circle(inner,assignedInner),circle(outer,count-assignedInner)
+      circle(inner,innerCount),circle(outer,count-innerCount)
     ]};
   }
   let openSeat=null,lastData=null,lastWidth=0,lastHeight=0,observer=null,frame=0,lastTime=0,travel=0,userPaused=false,alertCount=0;
@@ -265,7 +265,8 @@
         b.type="button";b.setAttribute("aria-expanded",String(openSeat===d.id));b.setAttribute("aria-controls","seatActions");
         b.setAttribute("aria-label","Actions pour "+d.name+", "+(d.skills||d.role||""));
         b.title=d.name+" · "+(d.skills||d.role||"");b.append(makeIcon(d),el("span","orbit-name",d.name));
-        const offset=j/n+(.75+ri*.137),direction=ri%2?-1:1;
+        const outerSeats=Math.max(1,g.rings[g.rings.length-1]?.capacity||n);
+        const offset=j/n+(ri<g.rings.length-1?0.5/outerSeats:0),direction=1;
         movers.push({b,r,offset,direction});seats.set(d.id,b);layer.appendChild(b);
         b.onclick=()=>{openSeat=openSeat===d.id?null:d.id;updatePanel();};
       }
@@ -274,14 +275,15 @@
     stage.querySelectorAll(".orbit-pagination,.orbit-motion").forEach(n=>n.remove());
     const motion=dots.length?el("button","orbit-motion"):null;
     if(motion){motion.type="button";motion.onclick=()=>{userPaused=!userPaused;sync();};stage.appendChild(motion);}
+    const rotationLength=2*Math.PI*Math.max(1,g.rings[g.rings.length-1]?.rx||1);
     function place(){
       movers.forEach(({b,r,offset,direction})=>{
-        const phase=offset+direction*travel/r.length;
+        const phase=offset+direction*travel/rotationLength;
         const [x,y]=r.point(phase);
         const angle=phase*2*Math.PI;
         b.style.left=(g.cx+x)+"px";b.style.top=(g.cy+y)+"px";
-        b.style.setProperty("--label-x",(Math.cos(angle)*34)+"px");
-        b.style.setProperty("--label-y",(Math.sin(angle)*34)+"px");
+        b.style.setProperty("--label-x",(Math.cos(angle)*32)+"px");
+        b.style.setProperty("--label-y",(Math.sin(angle)*32)+"px");
       });
     }
     function tick(now){
