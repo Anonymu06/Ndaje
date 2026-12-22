@@ -124,11 +124,14 @@ export default async function handler(req, res) {
     console.error("[ask] Gemini a refusé", model, upstream.status, detail?.error?.status || "", String(detail?.error?.message || raw).slice(0, 300), elapsed());
     const retry = retrySeconds(upstream, detail);
     last = { status: upstream.status, retry };
-    if (upstream.status === 429) quota = { retry };
-    if (![404, 429, 500, 502, 503, 504].includes(upstream.status)) break;
+    if (upstream.status === 429) {
+      quota = { retry };
+      break; // Ne pas remplacer le modèle principal par Flash-Lite après une limite de quota.
+    }
+    if (![404, 500, 502, 503, 504].includes(upstream.status)) break;
   }
-  if (quota) {
-    const wait = quota.retry;
+  if (last?.status === 429) {
+    const wait = last.retry || quota?.retry;
     return fail(res, 429, "QUOTA", "Le quota ou la capacité Gemini est atteint. La réunion reste ouverte ; réessaie après le délai indiqué par le service.", wait);
   }
   return fail(res, timedOut ? 504 : 502, "UPSTREAM", "Le service IA est momentanément indisponible. Tu peux reprendre la réunion.");
