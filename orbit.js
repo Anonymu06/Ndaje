@@ -193,7 +193,7 @@
     if(geometryCache.size>=24)geometryCache.delete(geometryCache.keys().next().value);
     geometryCache.set(cacheKey,result);return result;
   }
-  function geometry(count,width,availableHeight=null,desktop=false) {
+  function geometry(count,width,availableHeight=null,desktop=false,primaryCount=0) {
     const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
     const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
       point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
@@ -215,20 +215,19 @@
       ]};
     }
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
-    const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-52),Math.min(width,height)*.41*1.02);
-    const inner=outer*.62,spacing=58;
+    const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-45),Math.min(width,height)*.42);
+    const inner=outer*.62,spacing=58,labelSpacing=112;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
-    if(count>7) {
-      const innerCapacity=capacity(inner),outerCapacity=capacity(outer);
-      let innerCount=Math.ceil(count/2),outerCount=count-innerCount;
-      if(innerCount>innerCapacity){innerCount=innerCapacity;outerCount=count-innerCount;}
-      if(inner<48 || outerCount>outerCapacity)return overflowGeometry(count,width);
-      return {height,cx:width/2,cy:height/2,showLabels:width>=480&&height>=450&&outer>=180&&inner>=108,
-        rings:[circle(inner,innerCount),circle(outer,outerCount)]};
-    }
-    const showLabels=count<=5?outer>=88:count===6?outer>=124:outer>=132;
-    if(count>capacity(outer))return overflowGeometry(count,width);
-    return {height,cx:width/2,cy:height/2,showLabels,rings:[circle(outer,count)]};
+    const labelCapacity=r=>Math.max(1,Math.floor((2*Math.PI*r)/labelSpacing));
+    const innerCapacity=Math.min(capacity(inner),labelCapacity(inner)),outerCapacity=capacity(outer);
+    const desiredInner=Math.max(Math.ceil(count/2),Math.min(Math.max(0,primaryCount),innerCapacity));
+    const innerCount=Math.min(count,innerCapacity,desiredInner);
+    const outerCount=count-innerCount;
+    if(count>capacity(inner)+outerCapacity || outerCount>outerCapacity)return overflowGeometry(count,width);
+    const labelsFit=innerCount<=labelCapacity(inner)&&outerCount<=labelCapacity(outer);
+    const showLabels=labelsFit&&width>=420&&height>=390&&outer>=120;
+    return {height,cx:width/2,cy:height/2,showLabels,
+      rings:[circle(inner,innerCount),circle(outer,outerCount)]};
   }
   let openSeat=null,lastData=null,lastWidth=0,lastHeight=0,observer=null,frame=0,lastTime=0,angleInner=0,angleOuter=0,motionElapsed=0,userPaused=false,alertCount=0;
   let liveSeats=new Map(),visualStateUpdater=null;
@@ -254,11 +253,14 @@
     const desktop=!!root.matchMedia?.("(min-width: 1200px)").matches;
     const availableHeight=desktop?Math.round(stage.clientHeight||rect.height):null;
     lastWidth=width;lastHeight=Math.round(rect.height);
-    const g=geometry(dots.length,width,availableHeight,desktop);
+    const orbitDots=[...dots].sort((a,b)=>(Number(a?.ring)===2?2:1)-(Number(b?.ring)===2?2:1));
+    const primaryCount=orbitDots.filter(d=>Number(d?.ring)!==2).length;
+    const g=geometry(orbitDots.length,width,availableHeight,desktop,primaryCount);
     if(openSeat && !dots.some(d=>d.id===openSeat))openSeat=null;
     layer.replaceChildren();layer.classList.toggle("orbit-dense",!g.showLabels);layer.style.height=g.height+"px";
     const art=svgEl("svg",{viewBox:"0 0 "+width+" "+g.height,class:"orbit-lines","aria-hidden":"true"});
     g.rings.forEach((r,i)=>{
+      if(!r.capacity)return;
       const cls=i===g.rings.length-1?"orbit-line outer":"orbit-line inner";
       art.appendChild(r.round?svgEl("rect",{x:g.cx-r.rx,y:g.cy-r.ry,width:2*r.rx,height:2*r.ry,rx:Math.min(r.rx,r.ry),class:cls}):svgEl("ellipse",{cx:g.cx,cy:g.cy,rx:r.rx,ry:r.ry,class:cls}));
     });
@@ -284,8 +286,8 @@
     core.append(title,pill);layer.appendChild(core);
     const seats=new Map(), movers=[];
     let idx=0;
-    for(let ri=0;ri<g.rings.length && idx<dots.length;ri++){
-      const r=g.rings[ri],n=Math.min(r.capacity,dots.length-idx);
+    for(let ri=0;ri<g.rings.length && idx<orbitDots.length;ri++){
+      const r=g.rings[ri],n=Math.min(r.capacity,orbitDots.length-idx);
       const outerSeats=Math.max(1,g.rings[g.rings.length-1]?.capacity||n);
       let divisorA=n,divisorB=outerSeats;
       while(divisorB){const remainder=divisorA%divisorB;divisorA=divisorB;divisorB=remainder;}
@@ -293,7 +295,7 @@
         ? desktop?0.5/((n*outerSeats)/Math.max(1,divisorA)):0.5/outerSeats
         : 0;
       for(let j=0;j<n;j++,idx++){
-        const d=dots[idx],st=states[d.id]||{},b=el("button","ndaje-seat"+(st.speaking?" is-speaking":"")+(st.listening?" is-listening":"")+(st.blocked?" is-blocked":""));
+        const d=orbitDots[idx],st=states[d.id]||{},b=el("button","ndaje-seat"+(st.speaking?" is-speaking":"")+(st.listening?" is-listening":"")+(st.blocked?" is-blocked":""));
         b.type="button";b.setAttribute("aria-expanded",String(openSeat===d.id));b.setAttribute("aria-controls","seatActions");
         const stateLabel=st.speaking?" en train de parler":st.listening?" écoute la réponse":"";
         b.setAttribute("aria-label","Actions pour "+d.name+stateLabel+", "+(d.skills||d.role||""));
@@ -317,7 +319,7 @@
         const [x,y]=r.point(phase),cx=g.cx+x,cy=g.cy+y;
         b.style.left=cx+"px";b.style.top=cy+"px";
         b.style.setProperty("--label-x","0px");
-        b.style.setProperty("--label-y","40px");
+        b.style.setProperty("--label-y","34px");
         centers.set(id,{x:cx,y:cy});
       });
       particles.forEach((p)=>{
