@@ -197,7 +197,7 @@
     const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
     const compact=width<380 || Boolean(boundedHeight&&boundedHeight<310);
     const heightLimitedOuter=boundedHeight?Math.max(48,(boundedHeight-94)/2):160;
-    const outer=Math.min(160,heightLimitedOuter,(width/2-(compact?27:45))*.88);
+    const outer=Math.min(160,heightLimitedOuter,(width/2-(compact?58:45))*.88);
     const inner=outer*.61,spacing=compact?48:70;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     if(inner<47 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
