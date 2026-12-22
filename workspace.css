@@ -375,7 +375,7 @@ main [class~="text-[11px]"] { font-size:.76rem; }
     padding:.8rem 2.8rem .8rem .85rem!important; font-size:14px!important; line-height:1.45;
   }
   #outcomePanel .outcome-tab {
-    min-width:0; padding:.72rem .25rem!important; font-size:clamp(11.5px,1vw,13px)!important;
+    min-width:0; padding:.72rem .25rem!important; font-size:14px!important;
     line-height:1.2; font-weight:700; white-space:normal;
   }
   .orbit-panel #orbitStage { flex:1 1 auto; min-height:0!important; height:auto!important; overflow:hidden!important; }
