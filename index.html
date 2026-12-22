@@ -229,10 +229,14 @@
     .outcome-plan-card strong { color:#9ccbb7; }
     @media (min-width: 1280px) {
       body { overflow:hidden; }
-      main { height:100vh; min-height:0; overflow:hidden; }
+      .dots-sidebar, .dots-sidebar.is-open { width:260px!important; max-width:none!important; box-shadow:none!important; }
+      .dots-sidebar:not(.is-open) .sidebar-expanded-content { display:flex!important; }
+      .dots-sidebar:not(.is-open) .sidebar-collapsed-content { display:none!important; }
+      #sidebarBackdrop, #closeSidebarBtn { display:none!important; }
+      main { height:100vh; min-height:0; overflow:hidden; padding-left:260px!important; }
       .workspace-canvas {
         width:100%; max-width:none; height:100%; margin:0; padding:14px 16px;
-        grid-template-columns:minmax(265px,.95fr) minmax(420px,1.4fr) minmax(300px,.95fr);
+        grid-template-columns:minmax(250px,.95fr) minmax(390px,1.4fr) minmax(285px,.95fr);
         grid-template-rows:minmax(320px,.82fr) minmax(300px,1.18fr); gap:14px; align-items:stretch;
       }
       .workspace-canvas > .ndaje-welcome { display:none; }
@@ -245,7 +249,13 @@
       #missingInfoDock:not(.hidden) ~ .discussion-panel { visibility:hidden; }
       .discussion-panel { grid-column:1 / span 2; grid-row:2; min-height:0; margin:0; overflow:hidden; display:flex; flex-direction:column; }
       .discussion-panel #debateLogFeed { order:1; flex:1; min-height:80px; max-height:none!important; overflow:auto; }
-      .discussion-panel #directInterventionBox { order:2; flex:none; }
+      .discussion-panel #directInterventionBox { order:2; flex:none; display:grid; grid-template-columns:minmax(165px,210px) minmax(0,1fr) auto; align-items:center; gap:.55rem; padding:.55rem; }
+      .discussion-panel #directInterventionBox > div:first-child { display:block; margin:0; }
+      .discussion-panel #directInterventionBox > div:first-child label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+      .discussion-panel #directTargetSelect { width:100%; height:44px; }
+      .discussion-panel #directReplyInput { height:44px; min-height:44px; resize:none; padding:.7rem .75rem; }
+      .discussion-panel #directInterventionBox > div:last-child { margin:0; }
+      .discussion-panel #sendDirectReplyBtn { min-width:136px; padding:.7rem 1rem; }
       #outcomePanel { grid-column:3; grid-row:1 / span 2; min-height:0; margin:0; overflow:hidden; display:flex; flex-direction:column; }
       .outcome-tabs { display:flex; gap:.2rem; flex:none; border-bottom:1px solid rgba(148,163,184,.16); }
       .outcome-tab { flex:1; padding:.65rem .3rem; border:0; border-bottom:2px solid transparent; background:transparent; color:#9ca9a1; font-size:.7rem; font-weight:650; cursor:pointer; }
