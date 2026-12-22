@@ -171,7 +171,7 @@
   }
   const geometryCache=new Map();
   function overflowGeometry(count,width) {
-    const cacheKey=count+":"+width;if(geometryCache.has(cacheKey))return geometryCache.get(cacheKey);
+    const cacheKey=count+":"+width+":"+(boundedHeight||"auto");if(geometryCache.has(cacheKey))return geometryCache.get(cacheKey);
     const compact=width<380,rx=Math.max(42,width/2-(compact?42:58)),spacing=Math.min(compact?87:120,rx*1.4);
     const gapX=spacing+12,gapY=spacing+6,minX=compact?65:94,minY=compact?75:88;
     let height=Math.max(340,Math.min(440,Math.round(width*.65))),rings=[];
@@ -193,8 +193,11 @@
     if(geometryCache.size>=24)geometryCache.delete(geometryCache.keys().next().value);
     geometryCache.set(cacheKey,result);return result;
   }
-  function geometry(count,width) {
-    const compact=width<380,outer=Math.min(160,(width/2-(compact?27:45))*.88);
+  function geometry(count,width,availableHeight=null) {
+    const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
+    const compact=width<380 || Boolean(boundedHeight&&boundedHeight<310);
+    const heightLimitedOuter=boundedHeight?Math.max(48,(boundedHeight-94)/2):160;
+    const outer=Math.min(160,heightLimitedOuter,(width/2-(compact?27:45))*.88);
     const inner=outer*.61,spacing=compact?48:70;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     if(inner<47 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
@@ -202,12 +205,12 @@
       point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
     const innerCount=Math.min(capacity(inner),Math.max(0,Math.ceil(count*.6)));
     const assignedInner=Math.max(innerCount,count-capacity(outer));
-    const height=Math.max(270,Math.ceil(outer*2+66));
+    const height=boundedHeight||Math.max(270,Math.ceil(outer*2+94));
     return {height,cx:width/2,cy:height/2,rings:[
       circle(inner,assignedInner),circle(outer,count-assignedInner)
     ]};
   }
-  let openSeat=null,lastData=null,lastWidth=0,observer=null,frame=0,lastTime=0,travel=0,userPaused=false,alertCount=0;
+  let openSeat=null,lastData=null,lastWidth=0,lastHeight=0,observer=null,frame=0,lastTime=0,travel=0,userPaused=false,alertCount=0;
   function setAlertCount(n) {
     alertCount=Math.max(0,Number(n)||0);
     const pill=document.getElementById("blockingCountPill");
@@ -222,12 +225,15 @@
     if(!layer||!panel)return;
     const stage=layer.parentElement;lastData={dots,states,handlers};
     if(!observer && typeof ResizeObserver!=="undefined"){
-      observer=new ResizeObserver(()=>{const w=Math.round(stage.getBoundingClientRect().width);
-        if(w&&w!==lastWidth&&lastData)renderSeats(lastData.dots,lastData.states,lastData.handlers);});
+      observer=new ResizeObserver(()=>{const rect=stage.getBoundingClientRect(),w=Math.round(rect.width),h=Math.round(rect.height);
+        if(w&&h&&lastData&&(w!==lastWidth||h!==lastHeight))renderSeats(lastData.dots,lastData.states,lastData.handlers);});
       observer.observe(stage);
     }
-    const width=Math.round(stage.getBoundingClientRect().width)||500;lastWidth=width;
-    const g=geometry(dots.length,width);
+    const rect=stage.getBoundingClientRect(),width=Math.round(rect.width)||500;
+    const desktop=!!root.matchMedia?.("(min-width: 1280px)").matches;
+    const availableHeight=desktop?Math.round(stage.clientHeight||rect.height):null;
+    lastWidth=width;lastHeight=Math.round(rect.height);
+    const g=geometry(dots.length,width,availableHeight);
     if(openSeat && !dots.some(d=>d.id===openSeat))openSeat=null;
     layer.replaceChildren();layer.style.height=g.height+"px";
     const art=svgEl("svg",{viewBox:"0 0 "+width+" "+g.height,class:"orbit-lines","aria-hidden":"true"});
