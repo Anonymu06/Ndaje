@@ -218,6 +218,8 @@
     .outcome-pane + .outcome-pane { margin-top:1rem; }
     .outcome-pane-title { margin:0 0 .65rem; color:#39645a; font-size:.8rem; font-weight:750; }
     .outcome-section { margin-top:.75rem; }
+    .outcome-section-title { margin:0 0 .45rem; color:#586354; font-size:.68rem; font-weight:700; }
+    .outcome-download-btn { width:100%; margin-top:1rem; padding:.65rem .8rem; border:1px solid #d4ddcf; border-radius:.7rem; background:#e7eee1; color:#365343; font-size:.7rem; font-weight:650; cursor:pointer; }
     .analysis-summary { margin-top:.85rem; }
     .analysis-summary:empty { display:none; }
     .analysis-summary .analysis-details { margin-top:.5rem; }
@@ -244,6 +246,7 @@
       .workspace-panels { display:contents; }
       .orbit-panel { grid-column:2; grid-row:1; min-height:0; margin:0; display:flex; flex-direction:column; overflow:hidden; }
       .orbit-panel #orbitStage { flex:1; width:100%; min-height:260px; height:clamp(260px,38vh,490px)!important; }
+      .orbit-panel #orbitNodesLayer { min-height:0!important; }
       .orbit-panel .table-hint { margin-top:.45rem; font-size:.68rem; }
       #missingInfoDock { grid-column:1 / span 2; grid-row:2; align-self:start; z-index:3; }
       #missingInfoDock:not(.hidden) ~ .discussion-panel { visibility:hidden; }
@@ -541,7 +544,7 @@
             <span id="chronoLabel" class="text-xs font-semibold text-sky-300">Orbite du Ndaje · prête</span>
             <div class="flex flex-wrap items-center gap-2">
               <button id="resumePhaseBtn" type="button" class="hidden text-xs px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">Continuer la réunion</button>
-              <button id="downloadPvBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold cursor-pointer">Télécharger le compte-rendu</button>
+              
             </div>
           </div>
           
@@ -597,8 +600,7 @@
 
         <section id="outcomePanel" class="outcome-panel glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 border-emerald-500/25" aria-label="Résultats du Ndaje">
           <div id="outcomeTabs" class="outcome-tabs" role="tablist" aria-label="Résultats de la réunion">
-            <button id="outcomeTabDecision" class="outcome-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="decisionPane" tabindex="0" data-outcome-tab="decision">Décisions</button>
-            <button id="outcomeTabActions" class="outcome-tab" type="button" role="tab" aria-selected="false" aria-controls="actionsPane" tabindex="-1" data-outcome-tab="actions">Prochaines étapes</button>
+            <button id="outcomeTabDecision" class="outcome-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="decisionPane" tabindex="0" data-outcome-tab="decision">Décision</button>
             <button id="outcomeTabDeliverable" class="outcome-tab" type="button" role="tab" aria-selected="false" aria-controls="deliverablePane" tabindex="-1" data-outcome-tab="deliverable">Livrable</button>
           </div>
 
@@ -608,14 +610,14 @@
               <p class="text-slate-400 italic">La décision apparaîtra ici après le Ndaje.</p>
             </div>
             <div id="analysisContainer" class="analysis-summary"></div>
-          </section>
-
-          <section id="actionsPane" class="outcome-pane" role="tabpanel" aria-labelledby="outcomeTabActions" aria-hidden="false">
-            <h2 class="outcome-pane-title">Prochaines étapes</h2>
-            <div id="actionsContainer" class="outcome-section">
-              <p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>
+            <div class="outcome-section">
+              <h3 class="outcome-section-title">Prochaines étapes</h3>
+              <div id="actionsContainer">
+                <p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>
+              </div>
+              <div id="actionPlanContainer"></div>
             </div>
-            <div id="actionPlanContainer" class="outcome-section"></div>
+            <button id="downloadPvBtn" type="button" class="outcome-download-btn">Télécharger le compte-rendu</button>
           </section>
 
           <section id="deliverablePane" class="outcome-pane" role="tabpanel" aria-labelledby="outcomeTabDeliverable" aria-hidden="false">
@@ -1471,7 +1473,7 @@
 
     let activeOutcomeTab = "decision";
     function setOutcomeTab(tabName, focus = false) {
-      const keys = ["decision", "actions", "deliverable"];
+      const keys = ["decision", "deliverable"];
       if (!keys.includes(tabName)) return;
       activeOutcomeTab = tabName;
       const desktop = window.matchMedia("(min-width: 1280px)").matches;
