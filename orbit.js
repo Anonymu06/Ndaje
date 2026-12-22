@@ -196,7 +196,7 @@
   function geometry(count,width,availableHeight=null) {
     const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
-    const outer=Math.min(166,Math.max(42,width/2-60),Math.max(42,(height-112)/2));
+    const outer=Math.min(166,Math.max(42,width/2-60),Math.max(42,(height-132)/2));
     const inner=outer*.72,spacing=58;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
