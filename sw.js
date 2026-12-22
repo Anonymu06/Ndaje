@@ -1,4 +1,4 @@
-const CACHE_NAME = "ndaje-pwa-v21";
+const CACHE_NAME = "ndaje-pwa-v22";
 const CORE_ASSETS = [
   "./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png",
   "./tailwind.css", "./workspace.css", "./workspace.css?v=orbit-motion-6",
