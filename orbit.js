@@ -193,14 +193,31 @@
     if(geometryCache.size>=24)geometryCache.delete(geometryCache.keys().next().value);
     geometryCache.set(cacheKey,result);return result;
   }
-  function geometry(count,width,availableHeight=null) {
+  function geometry(count,width,availableHeight=null,desktop=false) {
     const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
+    const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
+      point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
+    if(!desktop) {
+      const compact=width<380 || Boolean(boundedHeight&&boundedHeight<310);
+      const heightLimitedOuter=boundedHeight?Math.max(42,(boundedHeight-88)/2):160;
+      const widthLimitedOuter=Math.max(42,width/2-82);
+      const legacyOuter=Math.min(160,heightLimitedOuter,widthLimitedOuter);
+      const legacyInner=legacyOuter*.58,spacing=compact?52:60;
+      const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
+      const outerCapacity=capacity(legacyOuter),innerCapacity=capacity(legacyInner);
+      if(legacyInner<36 || count>innerCapacity+outerCapacity) {
+        const fallback=overflowGeometry(count,width);fallback.showLabels=true;return fallback;
+      }
+      const innerCount=Math.max(0,count-outerCapacity);
+      const legacyHeight=boundedHeight||Math.max(270,Math.ceil(legacyOuter*2+94));
+      return {height:legacyHeight,cx:width/2,cy:legacyHeight/2,showLabels:true,rings:[
+        circle(legacyInner,innerCount),circle(legacyOuter,count-innerCount)
+      ]};
+    }
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
     const outer=Math.min(200,Math.max(42,width/2-60),Math.max(42,(height-132)/2));
     const inner=outer*.5,spacing=58;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
-    const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
-      point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
     if(count>7) {
       const innerCapacity=capacity(inner),outerCapacity=capacity(outer);
       let innerCount=Math.ceil(count/2),outerCount=count-innerCount;
@@ -236,7 +253,7 @@
     const desktop=!!root.matchMedia?.("(min-width: 1200px)").matches;
     const availableHeight=desktop?Math.round(stage.clientHeight||rect.height):null;
     lastWidth=width;lastHeight=Math.round(rect.height);
-    const g=geometry(dots.length,width,availableHeight);
+    const g=geometry(dots.length,width,availableHeight,desktop);
     if(openSeat && !dots.some(d=>d.id===openSeat))openSeat=null;
     layer.replaceChildren();layer.classList.toggle("orbit-dense",!g.showLabels);layer.style.height=g.height+"px";
     const art=svgEl("svg",{viewBox:"0 0 "+width+" "+g.height,class:"orbit-lines","aria-hidden":"true"});
@@ -265,7 +282,9 @@
       const outerSeats=Math.max(1,g.rings[g.rings.length-1]?.capacity||n);
       let divisorA=n,divisorB=outerSeats;
       while(divisorB){const remainder=divisorA%divisorB;divisorA=divisorB;divisorB=remainder;}
-      const ringPhase=ri<g.rings.length-1?0.5/((n*outerSeats)/Math.max(1,divisorA)):0;
+      const ringPhase=ri<g.rings.length-1
+        ? desktop?0.5/((n*outerSeats)/Math.max(1,divisorA)):0.5/outerSeats
+        : 0;
       for(let j=0;j<n;j++,idx++){
         const d=dots[idx],st=states[d.id]||{},b=el("button","ndaje-seat"+(st.speaking?" is-speaking":"")+(st.blocked?" is-blocked":""));
         b.type="button";b.setAttribute("aria-expanded",String(openSeat===d.id));b.setAttribute("aria-controls","seatActions");
