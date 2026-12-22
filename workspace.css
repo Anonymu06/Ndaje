@@ -387,7 +387,7 @@ main [class~="text-[11px]"] { font-size:.76rem; }
     transform:translate(-50%,-50%)!important; overflow:visible; z-index:3!important;
   }
   #orbitStage .ndaje-seat:not(:disabled):active { transform:translate(-50%,-50%)!important; }
-  #orbitStage .orbit-badge { width:42px!important; height:42px!important; flex:0 0 42px!important; }
+  #orbitStage .orbit-badge { position:relative!important; left:auto!important; top:auto!important; transform:none!important; width:42px!important; height:42px!important; flex:0 0 42px!important; }
   #orbitStage .orbit-name {
     position:absolute; left:calc(50% + var(--label-x,0px))!important; top:calc(50% + var(--label-y,32px))!important;
     transform:translate(-50%,-50%)!important; z-index:8!important; width:max-content; max-width:100px; padding:4px 7px;
