@@ -249,7 +249,7 @@
       main { height:100vh; min-height:0; overflow:hidden; padding-left:56px!important; }
       .workspace-canvas { width:100%; max-width:none; height:100%; margin:0; padding:12px;
         grid-template-columns:minmax(0,1.02fr) minmax(0,1.1fr) minmax(0,.94fr);
-        grid-template-rows:minmax(0,1.1fr) minmax(0,.9fr); gap:14px; align-items:stretch; }
+        grid-template-rows:minmax(0,1.4fr) minmax(0,.8fr); gap:14px; align-items:stretch; }
       .workspace-canvas > .ndaje-welcome { display:none; }
       #missionSectionCard { position:relative; z-index:4; grid-column:1; grid-row:1; min-height:0; margin:0; overflow:visible; gap:.65rem!important; padding:14px!important; }
       #missionSectionCard .dot-selection-controls { width:100%; flex-wrap:nowrap; align-items:center; gap:.4rem!important; }
@@ -269,7 +269,7 @@
       .ndaje-roster-button { padding:.45rem .58rem; font-size:.67rem; white-space:nowrap; }
       #missionInput { min-height:62px; height:62px; resize:none; padding:.65rem 2.75rem .65rem .75rem; }
       #missionSectionCard .voice-input-wrap { width:100%; min-width:0; }
-      #missionSectionCard > details { padding:.55rem .65rem!important; }
+      #missionSectionCard > details:not(#dotSelectionDetails) { padding:.55rem .65rem!important; }
       #missionSectionCard > details > summary { font-size:.7rem; }
       #missionSectionCard > details:not(#dotSelectionDetails) { position:relative; z-index:12; }
       #missionSectionCard > details:not(#dotSelectionDetails)[open] > div { position:absolute; z-index:15; top:calc(100% + 5px); left:0; right:0; max-height:min(42vh,360px); overflow:auto; padding:.75rem; border:1px solid #d8dfd3; border-radius:12px; background:#fffdf8; box-shadow:0 16px 34px rgba(43,53,44,.18); }
@@ -332,7 +332,7 @@
       #deliverablePane #deliverableBox { margin-top:.4rem; }
     }
     @media (min-width: 1280px) and (max-height: 760px) {
-      .workspace-canvas { grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr); }
+      .workspace-canvas { grid-template-rows:minmax(0,3fr) minmax(0,1fr); }
       #missionSectionCard { gap:.5rem!important; }
       #missionInput { min-height:54px; height:54px; }
       .orbit-panel { padding:11px!important; }
@@ -560,8 +560,8 @@
               <input id="autoSelectToggle" type="checkbox" checked="" class="rounded bg-slate-900 border-slate-700 text-sky-500">
               <span>Choix automatique des Dots</span>
             </label>
-            <button id="btnAllDots" type="button" class="dot-selection-button" aria-label="Sélectionner tout le monde" title="Tout le monde"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="10" cy="7" r="4"></circle><path d="M20 8v6M23 11h-6"></path></svg></button>
-            <button id="btnClearDots" type="button" class="dot-selection-button" aria-label="Ne sélectionner personne" title="Personne"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg></button>
+            <button id="btnAllDots" type="button" class="dot-selection-button" aria-label="Sélectionner tout le monde">Tout le monde</button>
+            <button id="btnClearDots" type="button" class="dot-selection-button" aria-label="Ne sélectionner personne">Personne</button>
           </div>
         </div>
 
@@ -569,11 +569,6 @@
           <summary><span>Participants</span><span id="selectedDotsCount">0 sélectionné</span></summary>
           <div id="dotsChipsArea" class="flex flex-wrap gap-1.5" role="group" aria-label="Sélection des Dots"></div>
         </details>
-        <div class="ndaje-roster-entry">
-          <span><strong id="dotRosterCountText">11 Dots</strong><small>Dans ta constellation</small></span>
-          <button id="manageDotsBtn" type="button" class="ndaje-roster-button">Atelier des Dots <span aria-hidden="true">↗</span></button>
-        </div>
-
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label for="missionInput" class="text-xs text-slate-400">Sujet de la réunion</label>
@@ -2376,7 +2371,7 @@
       if (!DOTS_META.some((d) => d.id === editingDotId)) editingDotId = DOTS_META[0]?.id || "";
       renderDotsManager(); document.getElementById("dotsManagerModal").classList.remove("hidden");
     }
-    document.getElementById("manageDotsBtn").onclick = openDotsWorkshop;
+    
     document.getElementById("closeDotsManagerBtn").onclick = async () => {
       if (!await saveCurrentDot()) return;
       document.getElementById("dotsManagerModal").classList.add("hidden");
