@@ -282,8 +282,8 @@
         const [x,y]=r.point(phase);
         const angle=phase*2*Math.PI;
         b.style.left=(g.cx+x)+"px";b.style.top=(g.cy+y)+"px";
-        b.style.setProperty("--label-x",(Math.cos(angle)*40)+"px");
-        b.style.setProperty("--label-y",(Math.sin(angle)*40)+"px");
+        b.style.setProperty("--label-x","0px");
+        b.style.setProperty("--label-y","40px");
       });
     }
     function tick(now){
