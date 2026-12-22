@@ -427,3 +427,51 @@ main [class~="text-[11px]"] { font-size:.76rem; }
   #missionInput { height:84px!important; min-height:84px!important; }
   #discussionPanel { padding:8px!important; gap:.35rem!important; }
 }
+
+
+/* Orbite vivante inspirée de Dots App, avec des mouvements doux et lisibles. */
+@keyframes ndajeCoreBreath {
+  0%,100% { transform:translate(-50%,-50%) scale(1); box-shadow:0 0 18px #6d9c7940,0 0 32px #8bb69a24,inset 0 1px 0 #ffffff52; }
+  50% { transform:translate(-50%,-50%) scale(1.045); box-shadow:0 0 28px #4f886569,0 0 50px #8bb69a38,inset 0 1px 0 #ffffff70; }
+}
+@keyframes ndajeRadarWave {
+  0% { transform:scale(.75);opacity:.42; }
+  100% { transform:scale(1.65);opacity:0; }
+}
+@keyframes ndajeSpeakerPulse {
+  0%,100% { transform:scale(1);box-shadow:0 0 0 2px #4b9d7c75,0 0 10px #4b9d7c30; }
+  50% { transform:scale(1.1);box-shadow:0 0 0 4px #4b9d7cc0,0 0 25px #4b9d7c70; }
+}
+@keyframes ndajeListenerPulse {
+  0%,100% { transform:scale(1);box-shadow:0 0 0 2px #65a3c360,0 0 8px #65a3c330; }
+  50% { transform:scale(1.055);box-shadow:0 0 0 3px #65a3c3a0,0 0 18px #65a3c360; }
+}
+@keyframes ndajeConversationFlow { to { stroke-dashoffset:-26; } }
+#orbitStage .orbit-core {
+  isolation:isolate;overflow:visible;
+  animation:ndajeCoreBreath 3.2s ease-in-out infinite;
+}
+#orbitStage .orbit-core::before,#orbitStage .orbit-core::after {
+  content:"";position:absolute;z-index:-1;inset:-8px;border:1px solid #6d9c7960;
+  border-radius:24px;pointer-events:none;animation:ndajeRadarWave 3.8s cubic-bezier(.16,1,.3,1) infinite;
+}
+#orbitStage .orbit-core::after { animation-delay:1.9s; }
+.orbit-particle { filter:drop-shadow(0 0 2px #73a5b45c); }
+.orbit-conversation-line {
+  fill:none;stroke:#3c9074;stroke-width:2;stroke-linecap:round;
+  stroke-dasharray:7 6;opacity:.82;filter:drop-shadow(0 0 3px #3c907455);
+  vector-effect:non-scaling-stroke;animation:ndajeConversationFlow .85s linear infinite;
+}
+.ndaje-seat.is-speaking .orbit-mark {
+  border-color:#3c9074;
+  animation:ndajeSpeakerPulse 1.15s ease-in-out infinite;
+}
+.ndaje-seat.is-listening .orbit-mark {
+  border-color:#5c96a9;
+  animation:ndajeListenerPulse 1.45s ease-in-out infinite;
+}
+@media (prefers-reduced-motion:reduce) {
+  #orbitStage .orbit-core,.orbit-core::before,.orbit-core::after,
+  .orbit-conversation-line,.ndaje-seat.is-speaking .orbit-mark,
+  .ndaje-seat.is-listening .orbit-mark { animation:none!important; }
+}
