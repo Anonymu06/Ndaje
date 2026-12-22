@@ -215,8 +215,8 @@
       ]};
     }
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
-    const outer=Math.min(200,Math.max(42,width/2-60),Math.max(42,(height-132)/2));
-    const inner=outer*.5,spacing=58;
+    const outer=Math.min(200,Math.max(42,width/2-54),Math.max(42,height/2-36),Math.min(width,height)*.41*1.02);
+    const inner=outer*.62,spacing=58;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     if(count>7) {
       const innerCapacity=capacity(inner),outerCapacity=capacity(outer);
@@ -226,11 +226,12 @@
       return {height,cx:width/2,cy:height/2,showLabels:width>=512&&height>=524&&outer>=196&&inner>=98,
         rings:[circle(inner,innerCount),circle(outer,outerCount)]};
     }
-    const showLabels=count<=6?outer>=92:outer>=112;
+    const showLabels=count<=5?outer>=88:count===6?outer>=124:outer>=132;
     if(count>capacity(outer))return overflowGeometry(count,width);
     return {height,cx:width/2,cy:height/2,showLabels,rings:[circle(outer,count)]};
   }
-  let openSeat=null,lastData=null,lastWidth=0,lastHeight=0,observer=null,frame=0,lastTime=0,travel=0,userPaused=false,alertCount=0;
+  let openSeat=null,lastData=null,lastWidth=0,lastHeight=0,observer=null,frame=0,lastTime=0,angleInner=0,angleOuter=0,motionElapsed=0,userPaused=false,alertCount=0;
+  let liveSeats=new Map(),visualStateUpdater=null;
   function setAlertCount(n) {
     alertCount=Math.max(0,Number(n)||0);
     const pill=document.getElementById("blockingCountPill");
@@ -261,14 +262,20 @@
       const cls=i===g.rings.length-1?"orbit-line outer":"orbit-line inner";
       art.appendChild(r.round?svgEl("rect",{x:g.cx-r.rx,y:g.cy-r.ry,width:2*r.rx,height:2*r.ry,rx:Math.min(r.rx,r.ry),class:cls}):svgEl("ellipse",{cx:g.cx,cy:g.cy,rx:r.rx,ry:r.ry,class:cls}));
     });
-    // A fixed field of small points keeps the background calm while the Dots move.
+    // Particules discrètes en orbite, inspirées de Dots App.
+    const particles=[];
     let seed=71;
     const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-    for(let n=0;n<38;n++){
-      const a=random()*2*Math.PI,rad=(.35+random()*.72)*Math.min(width/2-12,g.height/2-12);
-      art.appendChild(svgEl("circle",{cx:g.cx+Math.cos(a)*rad,cy:g.cy+Math.sin(a)*rad,
-        r:.8+random()*2.1,fill:n%3===0?"#32a6d7":"#7786d8",opacity:.19+random()*.39}));
+    const particleRadius=Math.min(width,g.height)*.41;
+    for(let n=0;n<28;n++){
+      const particle={radius:(.34+random()*.73)*particleRadius,angle:random()*Math.PI*2,
+        speed:.12+random()*.24,direction:random()>.5?1:-1};
+      particle.node=svgEl("circle",{cx:g.cx,cy:g.cy,r:.9+random()*1.2,
+        fill:n%2===0?"#32a6d7":"#7786d8",opacity:.2+random()*.3,class:"orbit-particle"});
+      art.appendChild(particle.node);particles.push(particle);
     }
+    const conversationLayer=svgEl("g",{class:"orbit-conversations","aria-hidden":"true"});
+    art.appendChild(conversationLayer);
     layer.appendChild(art);
     const core=el("div","orbit-core"),title=el("strong","","Ndaje"),pill=el("span","orbit-alert-count","0 alerte");
     pill.id="blockingCountPill";pill.setAttribute("aria-live","polite");
@@ -286,12 +293,13 @@
         ? desktop?0.5/((n*outerSeats)/Math.max(1,divisorA)):0.5/outerSeats
         : 0;
       for(let j=0;j<n;j++,idx++){
-        const d=dots[idx],st=states[d.id]||{},b=el("button","ndaje-seat"+(st.speaking?" is-speaking":"")+(st.blocked?" is-blocked":""));
+        const d=dots[idx],st=states[d.id]||{},b=el("button","ndaje-seat"+(st.speaking?" is-speaking":"")+(st.listening?" is-listening":"")+(st.blocked?" is-blocked":""));
         b.type="button";b.setAttribute("aria-expanded",String(openSeat===d.id));b.setAttribute("aria-controls","seatActions");
-        b.setAttribute("aria-label","Actions pour "+d.name+", "+(d.skills||d.role||""));
+        const stateLabel=st.speaking?" en train de parler":st.listening?" écoute la réponse":"";
+        b.setAttribute("aria-label","Actions pour "+d.name+stateLabel+", "+(d.skills||d.role||""));
         b.title=d.name+" · "+(d.skills||d.role||"");b.append(makeIcon(d),el("span","orbit-name",d.name));
         const offset=j/n+ringPhase,direction=1;
-        movers.push({b,r,offset,direction});seats.set(d.id,b);layer.appendChild(b);
+        movers.push({b,r,offset,direction,ringIndex:ri,id:d.id});seats.set(d.id,b);layer.appendChild(b);
         b.onclick=()=>{openSeat=openSeat===d.id?null:d.id;updatePanel();};
       }
     }
@@ -299,19 +307,55 @@
     stage.querySelectorAll(".orbit-pagination,.orbit-motion").forEach(n=>n.remove());
     const motion=dots.length?el("button","orbit-motion"):null;
     if(motion){motion.type="button";motion.onclick=()=>{userPaused=!userPaused;sync();};stage.appendChild(motion);}
-    const rotationLength=2*Math.PI*Math.max(1,g.rings[g.rings.length-1]?.rx||1);
+    liveSeats=seats;
+    let activeConnection=null,connectionLine=null;
     function place(){
-      movers.forEach(({b,r,offset,direction})=>{
-        const phase=offset+direction*travel/rotationLength;
-        const [x,y]=r.point(phase);
-        const angle=phase*2*Math.PI;
-        b.style.left=(g.cx+x)+"px";b.style.top=(g.cy+y)+"px";
+      const centers=new Map();
+      movers.forEach(({b,r,offset,ringIndex,id})=>{
+        const rotation=ringIndex===0?angleInner:angleOuter;
+        const phase=offset+rotation/(2*Math.PI);
+        const [x,y]=r.point(phase),cx=g.cx+x,cy=g.cy+y;
+        b.style.left=cx+"px";b.style.top=cy+"px";
         b.style.setProperty("--label-x","0px");
         b.style.setProperty("--label-y","40px");
+        centers.set(id,{x:cx,y:cy});
       });
+      particles.forEach((p)=>{
+        const a=p.angle+p.direction*p.speed*motionElapsed;
+        p.node.setAttribute("cx",String(g.cx+Math.cos(a)*p.radius));
+        p.node.setAttribute("cy",String(g.cy+Math.sin(a)*p.radius));
+      });
+      if(activeConnection&&connectionLine){
+        const from=centers.get(activeConnection.from),to=centers.get(activeConnection.to);
+        if(from&&to){connectionLine.setAttribute("x1",String(from.x));connectionLine.setAttribute("y1",String(from.y));connectionLine.setAttribute("x2",String(to.x));connectionLine.setAttribute("y2",String(to.y));}
+      }
     }
+    function setVisualStates(nextStates){
+      states=nextStates||{};
+      seats.forEach((button,id)=>{
+        const st=states[id]||{},dot=dots.find(d=>d.id===id);
+        button.classList.toggle("is-speaking",Boolean(st.speaking));
+        button.classList.toggle("is-listening",Boolean(st.listening));
+        button.classList.toggle("is-blocked",Boolean(st.blocked));
+        const label=st.speaking?" en train de parler":st.listening?" écoute la réponse":"";
+        button.setAttribute("aria-label","Actions pour "+(dot?.name||id)+label+", "+(dot?.skills||dot?.role||""));
+      });
+      conversationLayer.replaceChildren();activeConnection=null;connectionLine=null;
+      for(const [from,state] of Object.entries(states)){
+        if(!state.speaking||!state.targetId||from===state.targetId||!seats.has(from)||!seats.has(state.targetId))continue;
+        activeConnection={from,to:state.targetId};
+        connectionLine=svgEl("line",{class:"orbit-conversation-line","aria-hidden":"true"});
+        conversationLayer.appendChild(connectionLine);
+        break;
+      }
+      place();
+    }
+    visualStateUpdater=setVisualStates;
+    setVisualStates(states);
     function tick(now){
-      frame=0;if(lastTime)travel+=Math.min(100,now-lastTime)*.009;
+      frame=0;
+      const seconds=lastTime?Math.min(100,now-lastTime)/1000:0;
+      motionElapsed+=seconds;angleInner+=seconds*.27;angleOuter-=seconds*.192;
       lastTime=now;place();frame=requestAnimationFrame(tick);
     }
     function sync(){
@@ -337,5 +381,5 @@
     }
     updatePanel();
   }
-  root.NdajeOrbit={renderSeats,isIconKey,makeIcon,resolveIcon:resolve,setIconPicker,refreshIconPicker,pickerValue,setAlertCount};
+  root.NdajeOrbit={renderSeats,isIconKey,makeIcon,resolveIcon:resolve,setIconPicker,refreshIconPicker,pickerValue,setAlertCount,setVisualStates:(states)=>visualStateUpdater?.(states)};
 })(window);
