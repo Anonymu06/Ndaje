@@ -12,7 +12,7 @@ supabase_setup.sql
 1. Importe le dépôt (Framework Preset : Other).
 2. Variables d'environnement (Settings → Environment Variables), puis redéploie :
    - `GEMINI_API_KEY` : ta clé Gemini (reste côté serveur).
-   - Le modèle est choisi automatiquement : `gemini-3.8-flash`, puis `gemini-3.5-flash-lite` si nécessaire. Aucun réglage de modèle n'est requis.
+   - Le modèle principal est `gemini-3.8-flash`. `gemini-3.5-flash-lite` sert uniquement de secours en cas d'indisponibilité technique ; il n'est pas utilisé quand Gemini renvoie une limite de quota, afin de ne pas dégrader la qualité. Aucun réglage de modèle n'est requis.
 3. Clé Gemini : **ne la restreins pas par domaine HTTP** (l'appel part de ton serveur, il serait refusé). Restreins-la par API (Generative Language API uniquement) et surveille le quota dans Google AI Studio.
 
 ## Supabase (synchro et partage)
