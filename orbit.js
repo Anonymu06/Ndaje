@@ -196,14 +196,15 @@
   function geometry(count,width,availableHeight=null) {
     const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
     const compact=width<380 || Boolean(boundedHeight&&boundedHeight<310);
-    const heightLimitedOuter=boundedHeight?Math.max(48,(boundedHeight-94)/2):160;
-    const outer=Math.min(160,heightLimitedOuter,(width/2-(compact?58:45))*.88);
-    const inner=outer*.61,spacing=compact?48:70;
+    const heightLimitedOuter=boundedHeight?Math.max(42,(boundedHeight-86)/2):160;
+    const widthLimitedOuter=Math.max(42,width/2-82);
+    const outer=Math.min(160,heightLimitedOuter,widthLimitedOuter);
+    const inner=outer*.86,spacing=compact?50:70;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
-    if(inner<47 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
+    if(inner<36 || count>capacity(inner)+capacity(outer))return overflowGeometry(count,width);
     const circle=(r,cap)=>({rx:r,ry:r,length:2*Math.PI*r,capacity:cap,
       point(t){const a=t*2*Math.PI;return [r*Math.cos(a),r*Math.sin(a)];}});
-    const innerCount=Math.min(capacity(inner),Math.max(0,Math.ceil(count*.6)));
+    const innerCount=Math.min(capacity(inner),Math.max(0,Math.ceil(count*.42)));
     const assignedInner=Math.max(innerCount,count-capacity(outer));
     const height=boundedHeight||Math.max(270,Math.ceil(outer*2+94));
     return {height,cx:width/2,cy:height/2,rings:[
@@ -275,8 +276,12 @@
     if(motion){motion.type="button";motion.onclick=()=>{userPaused=!userPaused;sync();};stage.appendChild(motion);}
     function place(){
       movers.forEach(({b,r,offset,direction})=>{
-        const [x,y]=r.point(offset+direction*travel/r.length);
+        const phase=offset+direction*travel/r.length;
+        const [x,y]=r.point(phase);
+        const angle=phase*2*Math.PI;
         b.style.left=(g.cx+x)+"px";b.style.top=(g.cy+y)+"px";
+        b.style.setProperty("--label-x",(Math.cos(angle)*34)+"px");
+        b.style.setProperty("--label-y",(Math.sin(angle)*34)+"px");
       });
     }
     function tick(now){
