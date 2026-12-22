@@ -313,7 +313,7 @@
     let activeConnection=null,connectionLine=null;
     const labelMetrics=new Map(),lastLabelDirection=new Map(),lastLabelOffsets=new Map();
     let lastLabelLayoutAt=-Infinity;
-    const labelDirections=Array.from({length:16},(_,i)=>({index:i,x:Math.cos(i*Math.PI/8),y:Math.sin(i*Math.PI/8)}));
+    const labelDirections=Array.from({length:24},(_,i)=>({index:i,x:Math.cos(i*2*Math.PI/24),y:Math.sin(i*2*Math.PI/24)}));
     function place(){
       const centers=new Map();
       movers.forEach(({b,r,offset,ringIndex,id})=>{
@@ -342,12 +342,12 @@
             const candidates=[];
             for(const direction of labelDirections){
               const extent=21*(Math.abs(direction.x)+Math.abs(direction.y))
-                +metrics.width/2*Math.abs(direction.x)+metrics.height/2*Math.abs(direction.y)+8;
+                +metrics.width/2*Math.abs(direction.x)+metrics.height/2*Math.abs(direction.y)+12;
               const dx=direction.x*extent,dy=direction.y*extent;
               const left=p.x+dx-metrics.width/2,right=left+metrics.width;
               const top=p.y+dy-metrics.height/2,bottom=top+metrics.height,box={left,right,top,bottom};
-              if(left<4||right>width-4||top<4||bottom>g.height-4||overlaps(box,coreBox,4))continue;
-              if(badges.some(badge=>badge.id!==id&&overlaps(box,badge,6)))continue;
+              if(left<4||right>width-4||top<4||bottom>g.height-4||overlaps(box,coreBox,6))continue;
+              if(badges.some(badge=>badge.id!==id&&overlaps(box,badge,8)))continue;
               const score=direction.x*preferred.x+direction.y*preferred.y+(direction.index===prior?.25:0);
               candidates.push({direction,dx,dy,box,score});
             }
@@ -358,10 +358,10 @@
           const assignments=new Map();let searchSteps=0;
           function assign(index,placed){
             if(index>=tasks.length)return true;
-            if(++searchSteps>10000)return false;
+            if(++searchSteps>20000)return false;
             const task=tasks[index];
             for(const candidate of task.candidates){
-              if(placed.some(other=>overlaps(candidate.box,other,5)))continue;
+              if(placed.some(other=>overlaps(candidate.box,other,8)))continue;
               assignments.set(task.id,candidate);
               if(assign(index+1,[...placed,candidate.box]))return true;
               assignments.delete(task.id);
@@ -374,7 +374,7 @@
           } else {
             const placed=[];lastLabelOffsets.clear();
             for(const task of tasks){
-              let candidate=task.candidates.find(option=>!placed.some(other=>overlaps(option.box,other,5)))||task.candidates[0];
+              let candidate=task.candidates.find(option=>!placed.some(other=>overlaps(option.box,other,8)))||task.candidates[0];
               if(!candidate)continue;
               placed.push(candidate.box);lastLabelDirection.set(task.id,candidate.direction.index);
               lastLabelOffsets.set(task.id,{x:candidate.dx,y:candidate.dy});
