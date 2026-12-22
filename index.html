@@ -271,6 +271,8 @@
       #missionSectionCard .voice-input-wrap { width:100%; min-width:0; }
       #missionSectionCard > details { padding:.55rem .65rem!important; }
       #missionSectionCard > details > summary { font-size:.7rem; }
+      #missionSectionCard > details:not(#dotSelectionDetails) { position:relative; z-index:12; }
+      #missionSectionCard > details:not(#dotSelectionDetails)[open] > div { position:absolute; z-index:15; top:calc(100% + 5px); left:0; right:0; max-height:min(42vh,360px); overflow:auto; padding:.75rem; border:1px solid #d8dfd3; border-radius:12px; background:#fffdf8; box-shadow:0 16px 34px rgba(43,53,44,.18); }
       #startReflectiveBtn { min-height:40px; padding:.6rem .8rem; }
       #startDirectBtn { min-height:36px; padding:.5rem .8rem; }
       #missionSectionCard .file-shortcut { display:none; }
