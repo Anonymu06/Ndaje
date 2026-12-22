@@ -236,7 +236,7 @@
     lastWidth=width;lastHeight=Math.round(rect.height);
     const g=geometry(dots.length,width,availableHeight);
     if(openSeat && !dots.some(d=>d.id===openSeat))openSeat=null;
-    layer.replaceChildren();layer.style.height=g.height+"px";
+    layer.replaceChildren();layer.classList.toggle("orbit-dense",dots.length>7);layer.style.height=g.height+"px";
     const art=svgEl("svg",{viewBox:"0 0 "+width+" "+g.height,class:"orbit-lines","aria-hidden":"true"});
     g.rings.forEach((r,i)=>{
       const cls=i===g.rings.length-1?"orbit-line outer":"orbit-line inner";
