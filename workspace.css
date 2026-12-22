@@ -390,9 +390,9 @@ main [class~="text-[11px]"] { font-size:.76rem; }
   #orbitStage .orbit-badge { position:relative!important; left:auto!important; top:auto!important; transform:none!important; width:42px!important; height:42px!important; flex:0 0 42px!important; }
   #orbitStage .orbit-name {
     position:absolute; left:calc(50% + var(--label-x,0px))!important; top:calc(50% + var(--label-y,32px))!important;
-    transform:translate(-50%,-50%)!important; z-index:8!important; width:max-content; max-width:100px; padding:4px 7px;
+    transform:translate(-50%,-50%)!important; z-index:8!important; width:max-content; max-width:114px; padding:4px 7px;
     border:1px solid #35445c; border-radius:999px; background:#080e18!important; color:#f4f7ff!important;
-    font:700 12px/1.15 Inter,system-ui,sans-serif!important; text-align:center; white-space:normal;
+    font:700 12.5px/1.15 Inter,system-ui,sans-serif!important; text-align:center; white-space:normal;
     overflow:visible; overflow-wrap:anywhere; text-overflow:clip;
   }
   .orbit-panel #orbitStage .orbit-motion { position:absolute!important; left:10px!important; bottom:10px!important; margin:0!important; }
