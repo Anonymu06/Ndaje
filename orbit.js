@@ -215,8 +215,8 @@
       ]};
     }
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
-    const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-31),Math.min(width,height)*.42);
-    const inner=outer*.62,spacing=58,labelSpacing=80;
+    const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-26),Math.min(width,height)*.42);
+    const inner=outer*.62,spacing=58,labelSpacing=70;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     const labelCapacity=r=>Math.max(1,Math.floor((2*Math.PI*r)/labelSpacing));
     const innerCapacity=Math.min(capacity(inner),labelCapacity(inner)),outerCapacity=capacity(outer);
@@ -225,7 +225,7 @@
     const outerCount=count-innerCount;
     if(count>capacity(inner)+outerCapacity || outerCount>outerCapacity)return overflowGeometry(count,width);
     const labelsFit=innerCount<=labelCapacity(inner)&&outerCount<=labelCapacity(outer);
-    const showLabels=labelsFit&&width>=420&&height>=330&&outer>=120;
+    const showLabels=labelsFit&&width>=420&&height>=280&&outer>=110;
     return {height,cx:width/2,cy:height/2,showLabels,
       rings:[circle(inner,innerCount),circle(outer,outerCount)]};
   }
@@ -332,7 +332,7 @@
           const tasks=movers.map(({b,id,ringIndex})=>{
             const p=centers.get(id),label=b.querySelector(".orbit-name");
             if(!label||!p)return null;
-            if(width<460||g.height<380){label.style.setProperty("font-size","11px","important");label.style.padding="3px 6px";}
+            if(width<460||g.height<380){label.style.setProperty("font-size","10.5px","important");label.style.padding="3px 6px";}
             let metrics=labelMetrics.get(id);
             if(!metrics){metrics={width:label.offsetWidth||84,height:label.offsetHeight||22};labelMetrics.set(id,metrics);
               label.style.transition="left 160ms ease,top 160ms ease";}
@@ -342,12 +342,12 @@
             const candidates=[];
             for(const direction of labelDirections){
               const extent=21*(Math.abs(direction.x)+Math.abs(direction.y))
-                +metrics.width/2*Math.abs(direction.x)+metrics.height/2*Math.abs(direction.y)+12;
+                +metrics.width/2*Math.abs(direction.x)+metrics.height/2*Math.abs(direction.y)+8;
               const dx=direction.x*extent,dy=direction.y*extent;
               const left=p.x+dx-metrics.width/2,right=left+metrics.width;
               const top=p.y+dy-metrics.height/2,bottom=top+metrics.height,box={left,right,top,bottom};
-              if(left<4||right>width-4||top<4||bottom>g.height-4||overlaps(box,coreBox,6))continue;
-              if(badges.some(badge=>badge.id!==id&&overlaps(box,badge,8)))continue;
+              if(left<4||right>width-4||top<4||bottom>g.height-4||overlaps(box,coreBox,4))continue;
+              if(badges.some(badge=>badge.id!==id&&overlaps(box,badge,6)))continue;
               const score=direction.x*preferred.x+direction.y*preferred.y+(direction.index===prior?.25:0);
               candidates.push({direction,dx,dy,box,score});
             }
@@ -361,7 +361,7 @@
             if(++searchSteps>20000)return false;
             const task=tasks[index];
             for(const candidate of task.candidates){
-              if(placed.some(other=>overlaps(candidate.box,other,8)))continue;
+              if(placed.some(other=>overlaps(candidate.box,other,4)))continue;
               assignments.set(task.id,candidate);
               if(assign(index+1,[...placed,candidate.box]))return true;
               assignments.delete(task.id);
@@ -374,7 +374,7 @@
           } else {
             const placed=[];lastLabelOffsets.clear();
             for(const task of tasks){
-              let candidate=task.candidates.find(option=>!placed.some(other=>overlaps(option.box,other,8)))||task.candidates[0];
+              let candidate=task.candidates.find(option=>!placed.some(other=>overlaps(option.box,other,4)))||task.candidates[0];
               if(!candidate)continue;
               placed.push(candidate.box);lastLabelDirection.set(task.id,candidate.direction.index);
               lastLabelOffsets.set(task.id,{x:candidate.dx,y:candidate.dy});
