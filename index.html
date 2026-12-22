@@ -361,9 +361,6 @@
         <button id="quickTasksBtnCollapsed" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-800/80 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer" title="Engagements et agenda">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
         </button>
-        <button id="quickShareBtnCollapsed" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-800/80 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer" title="Partager le Ndaje">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M5 14v5h14v-5"></path></svg>
-        </button>
       </div>
       <button id="openAccountBtnCollapsed" type="button" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center cursor-pointer" title="Compte et réglages" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenuPopover">
         <span id="collapsedAvatarSlot" class="flex items-center justify-center text-xs font-bold">
@@ -400,10 +397,6 @@
         <button id="navTasksModalBtn" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-xs font-semibold text-white border border-slate-800 transition cursor-pointer">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-400 shrink-0"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
           <span>Engagements et agenda</span>
-        </button>
-        <button id="navShareBtn" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-xs font-semibold text-white border border-slate-800 transition cursor-pointer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400 shrink-0"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M5 14v5h14v-5"></path></svg>
-          <span>Partager le Ndaje</span>
         </button>
       </div>
 
@@ -576,7 +569,7 @@
           <textarea id="missionInput" rows="3" placeholder="De quoi veux-tu parler ?" class="w-full rounded-xl bg-[#050811] border border-slate-800 focus:border-sky-500 p-3 text-sm text-slate-100 placeholder-slate-500 leading-relaxed resize-y outline-none transition"></textarea>
         </div>
 
-        <details class="rounded-xl border border-slate-800/90 bg-[#080e19]/75 px-3 py-2.5">
+        <details id="meetingOptionsDetails" class="rounded-xl border border-slate-800/90 bg-[#080e19]/75 px-3 py-2.5">
           <summary class="cursor-pointer select-none text-xs font-semibold text-slate-300">Options de la réunion <span class="ml-1 text-[10px] font-normal text-slate-500">facultatif</span></summary>
           <div class="mt-3 space-y-3">
             <div>
@@ -868,6 +861,7 @@
     }
     setupAppIconPng();
 
+    const MAX_DOTS = 11; // Orbite lisible sur la configuration de référence.
     const DEFAULT_DOTS_META = [
       { id: "cheikh", name: "Cheikh", ring: 1, initials: "CH", grad: "from-blue-500 to-indigo-600", role: "Stratégie & Arbitrage", persona: "Directeur général pondéré : tranche entre ambition et réalisme académique DESCAF, refuse la dispersion.", keywords: ["strategie", "priorite", "arbitrage", "decision", "vision", "plan", "lancement", "choix", "objectif"] },
       { id: "mariama", name: "Mariama", ring: 1, initials: "MA", grad: "from-purple-500 to-fuchsia-600", role: "Finances", persona: "Directrice financière : surveille chaque franc CFA, les marges, la rentabilité et l'équilibre budgétaire.", keywords: ["budget", "cout", "fcfa", "finance", "marge", "tarif", "depense", "rentabilite", "enactus"] },
@@ -911,13 +905,24 @@
     }
 
     function summarizeMeetingTitle(rawText) {
-      const cleaned = String(rawText || "").replace(/\s+/g, " ").trim();
-      if (!cleaned) return "Réunion sur le projet";
-      const stopWords = new Set(["je","tu","il","elle","on","nous","vous","ils","elles","le","la","les","un","une","des","du","de","d","l","et","ou","mais","donc","or","ni","car","pour","avec","dans","sur","par","en","au","aux","ce","cet","cette","mon","ma","mes","ton","ta","tes","son","sa","ses","que","qui","quoi","dont","est","sont","ai","as","a","avoir","etre","faire","veux","voudrais","dois","faut","reunion","seance","discuter","parler","voir","sujet"]);
-      const words = normalizeText(cleaned).split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !stopWords.has(w));
-      const focus = (words.length ? words : normalizeText(cleaned).split(/[^a-z0-9]+/).filter(Boolean)).slice(0, 4);
-      const phrase = focus.join(" ");
-      return phrase ? `Réunion sur ${phrase}` : "Réunion sur le thème";
+      const cleaned = String(rawText || "").replace(/\s+/g, " ").trim()
+        .replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, "")
+        .replace(/[.!?…]+$/g, "").trim();
+      if (!cleaned) return "Nouvelle réunion";
+      const limit = 72;
+      let title = cleaned;
+      if (title.length > limit) {
+        const cut = title.lastIndexOf(" ", limit - 1);
+        title = title.slice(0, cut > 36 ? cut : limit - 1).trimEnd() + "…";
+      }
+      return title.charAt(0).toLocaleUpperCase("fr-FR") + title.slice(1);
+    }
+
+    function getMeetingTitle(savedTitle, rawSubject) {
+      const title = String(savedTitle || "").replace(/\s+/g, " ").trim();
+      return !title || /^Réunion sur\b/i.test(title)
+        ? summarizeMeetingTitle(rawSubject || title.replace(/^Réunion sur\s*/i, ""))
+        : title;
     }
 
     function detectRelevantDots(missionText) {
@@ -1027,6 +1032,10 @@
     let currentSession = { sessionId: null, title: "", pinned: false, mission: "", dots: [], durationMinutes: 0, mode: "with_user", currentPhase: 0, transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null };
     let phaseTimerId = null;
     let countdownTimerId = null;
+    const pendingSessionRequests = [];
+    let drainingSessionQueue = false;
+    let rateRetryTimer = null;
+    let rateRetryCount = 0;
 
     function applySharedRolePermissions() {
       const badge = document.getElementById("sharedRoleBadge");
@@ -1094,7 +1103,7 @@
         const s = meeting.session_json || {};
         currentSession = {
           sessionId: meeting.id,
-          title: meeting.title || s.title || summarizeMeetingTitle(s.sujet || ""),
+          title: getMeetingTitle(meeting.title || s.title, s.sujet || ""),
           pinned: Boolean(s.pinned),
           mission: s.sujet || "",
           dots: (Array.isArray(s.dots) && s.dots.length) ? [...s.dots] : [...selectedDotIds],
@@ -1294,7 +1303,7 @@
       const existingIndex = appState.decisions_et_alertes.findIndex((d) => d.id === currentSession.sessionId);
       if (existingIndex !== -1) {
         const prev = appState.decisions_et_alertes[existingIndex];
-        entry.title = prev.title || entry.title;
+        entry.title = getMeetingTitle(prev.title, prev.sujet || currentSession.mission);
         entry.pinned = Boolean(prev.pinned);
         entry.generatedFiles = Array.isArray(prev.generatedFiles) ? prev.generatedFiles : [];
         appState.decisions_et_alertes[existingIndex] = entry;
@@ -1510,7 +1519,7 @@
         const wait = Number(data?.error?.retryAfter);
         const message = (data?.error?.message || "Service IA indisponible.") +
           (Number.isFinite(wait) && wait > 0 ? " Délai indiqué : " + wait + " s." : "");
-        throw Object.assign(new Error(message), { code, fatal: true });
+        throw Object.assign(new Error(message), { code, fatal: true, status: res.status, retryAfter: Number.isFinite(wait) && wait > 0 ? wait : 0 });
       }
       const candidate = data?.candidates?.[0];
       if (candidate?.finishReason === "MAX_TOKENS") throw new Error("Réponse trop longue. Précise le périmètre puis réessaie.");
@@ -1707,32 +1716,81 @@
       setOutcomeTab("decision");
     }
 
-    function clearAllTimers() { if (phaseTimerId) clearTimeout(phaseTimerId); if (countdownTimerId) clearInterval(countdownTimerId); }
+    function clearAllTimers() {
+      if (phaseTimerId) clearTimeout(phaseTimerId);
+      if (countdownTimerId) clearInterval(countdownTimerId);
+      phaseTimerId = null; countdownTimerId = null;
+    }
+
+    function isMeetingPaused() {
+      return !document.getElementById("missingInfoDock").classList.contains("hidden") ||
+        !document.getElementById("resumePhaseBtn").classList.contains("hidden");
+    }
+
+    function canStartQueuedSession() {
+      const actionReviewOpen = !document.getElementById("confirmEngModal").classList.contains("hidden");
+      return !meetingBusy && !directQuestionBusy && !phaseTimerId && !isMeetingPaused() && !actionReviewOpen;
+    }
 
     async function launchCommitteeSession({ isReflective }) {
-      if (meetingBusy || directQuestionBusy) { showToast("Une réponse est déjà en préparation."); return; }
       if (activeShareRole === "viewer") { showToast("Mode Observateur : lecture seule."); return; }
       const mission = document.getElementById("missionInput").value.trim();
       if (!mission) { showToast("Écris d'abord le thème de la réunion."); return; }
       if (selectedDotIds.length === 0) { showToast("Sélectionne au moins un Dot."); return; }
+      const request = {
+        mission,
+        dots: [...selectedDotIds],
+        mode: document.getElementById("presenceSelect").value,
+        isReflective: Boolean(isReflective),
+        requestedAt: Date.now()
+      };
+      if (!canStartQueuedSession() || pendingSessionRequests.length || drainingSessionQueue) {
+        pendingSessionRequests.push(request);
+        showToast(`Demande mise en attente (position ${pendingSessionRequests.length}). Elle partira dès que la séance en cours pourra reprendre.`);
+        return;
+      }
+      return startCommitteeSessionRequest(request);
+    }
+
+    async function startCommitteeSessionRequest(request) {
+      const dots = request.dots.filter((id) => DOTS_META.some((d) => d.id === id));
+      if (!dots.length) { showToast("Cette demande n’a plus de Dot disponible. Sélectionne des Dots puis relance-la."); return; }
       clearAllTimers();
       document.getElementById("missingInfoDock").classList.add("hidden");
       document.getElementById("resumePhaseBtn").classList.add("hidden");
       document.getElementById("resumePhaseBtn").textContent = "Continuer la réunion";
       document.getElementById("debateLogFeed").innerHTML = "";
+      selectedDotIds = [...dots];
+      document.getElementById("presenceSelect").value = request.mode;
+      renderChipsAndNodes();
       const durationMinutes = 0;
-      const mode = document.getElementById("presenceSelect").value;
       activeSharedMeetingId = null;
-      currentSession = { sessionId: `dec_${Date.now()}`, title: summarizeMeetingTitle(mission), pinned: false, mission, dots: [...selectedDotIds], durationMinutes, mode, currentPhase: 1, transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null };
-      document.getElementById("chronoLabel").textContent = isReflective ? "Préparation du Ndaje…" : "Séance directe…";
-      await executePhase(isReflective ? 1 : 3, "", isReflective);
+      currentSession = {
+        sessionId: `dec_${Date.now()}`, title: summarizeMeetingTitle(request.mission), pinned: false,
+        mission: request.mission, dots: [...dots], durationMinutes, mode: request.mode,
+        currentPhase: request.isReflective ? 1 : 3, isReflective: request.isReflective,
+        transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null
+      };
+      document.getElementById("chronoLabel").textContent = request.isReflective ? "Préparation du Ndaje…" : "Séance directe…";
+      await executePhase(request.isReflective ? 1 : 3, "", request.isReflective);
+    }
+
+    async function drainPendingSessionRequests() {
+      if (drainingSessionQueue || !pendingSessionRequests.length || !canStartQueuedSession()) return;
+      drainingSessionQueue = true;
+      const next = pendingSessionRequests.shift();
+      try { await startCommitteeSessionRequest(next); }
+      finally {
+        drainingSessionQueue = false;
+        if (pendingSessionRequests.length && canStartQueuedSession()) window.setTimeout(drainPendingSessionRequests, 0);
+      }
     }
 
     async function executePhase(phaseNum, extraUserNote = "", isReflective = true) {
       if (meetingBusy || directQuestionBusy) { showToast("Une réponse est déjà en préparation."); return; }
       meetingBusy = true;
       try { return await runMeetingPhase(phaseNum, extraUserNote, isReflective); }
-      finally { meetingBusy = false; }
+      finally { meetingBusy = false; void drainPendingSessionRequests(); }
     }
     async function runMeetingPhase(phaseNum, extraUserNote = "", isReflective = true) {
       currentSession.currentPhase = phaseNum;
@@ -1763,6 +1821,7 @@
           'Exemple de champ supplémentaire : "analyse_structuree":{"faits":["..."],"hypotheses":["..."],"options":[{"option":"...","avantages":"...","risques":"..."}],"questions_repondues":[{"question":"...","reponse":"..."}],"verifications":["..."],"plan":[{"action":"...","responsable":"...","echeance":"...","critere":"..."}]}'
         ].join("\n");
         const result = await callGeminiStructured(prompt + "\n" + quality, { task: "meeting" });
+        rateRetryCount = 0;
         if (typeof result.infos_suffisantes !== "boolean" || !Array.isArray(result.interventions) ||
             !Array.isArray(result.questions_manquantes)) throw new Error("Réponse de réunion incomplète. Réessaie.");
         if (!result.infos_suffisantes && (currentSession.forceProceed || currentSession.mode !== "with_user"))
@@ -1813,7 +1872,7 @@
           }
         }
         if (isReflective && phaseNum < 3 && phaseNum !== 1) {
-          phaseTimerId = setTimeout(() => executePhase(phaseNum + 1, "", true), 1100);
+          phaseTimerId = setTimeout(() => { phaseTimerId = null; void executePhase(phaseNum + 1, "", true); }, 1100);
         } else {
           clearAllTimers();
           document.getElementById("chronoLabel").textContent = "Ndaje terminé";
@@ -1824,11 +1883,25 @@
         activeDotsMeta.forEach((d) => { avatarVisualStates[d.id] = { speaking: false, blocked: false }; });
         renderChipsAndNodes();
         const quotaReached = err.code === "QUOTA";
-        document.getElementById("chronoLabel").textContent = quotaReached ? "Quota Gemini atteint" : "Interruption réseau / API";
+        const rateLimited = err.code === "RATE";
+        document.getElementById("chronoLabel").textContent = rateLimited ? "Limite de requêtes" : quotaReached ? "Quota Gemini atteint" : "Interruption réseau / API";
         const retryBtn = document.getElementById("resumePhaseBtn");
-        retryBtn.textContent = quotaReached ? "Réessayer plus tard" : "Continuer la réunion";
+        retryBtn.textContent = rateLimited ? "Nouvel essai automatique" : quotaReached ? "Réessayer plus tard" : "Continuer la réunion";
         retryBtn.classList.remove("hidden");
-        appendDebateMessage({ speaker: "Système", tag: quotaReached ? "Quota gratuit atteint" : "Erreur", blocked: true, message: err.message });
+        appendDebateMessage({ speaker: "Système", tag: rateLimited ? "Ralentissement" : quotaReached ? "Quota Gemini" : "Erreur", blocked: true, message: err.message });
+        if (rateLimited && err.retryAfter > 0 && rateRetryCount < 2) {
+          const waitSeconds = Math.min(Math.max(1, err.retryAfter), 120);
+          rateRetryCount++;
+          retryBtn.title = `Nouvel essai dans environ ${waitSeconds} secondes.`;
+          if (rateRetryTimer) clearTimeout(rateRetryTimer);
+          rateRetryTimer = setTimeout(() => {
+            rateRetryTimer = null;
+            resumeCurrentMeeting({ automatic: true });
+          }, waitSeconds * 1000);
+        } else {
+          retryBtn.title = "";
+          if (!rateLimited) rateRetryCount = 0;
+        }
       }
     }
 
@@ -1919,6 +1992,10 @@
     }
 
     function renderDotsManager() {
+      const addButton = document.getElementById("addDotBtn");
+      const atDotLimit = DOTS_META.length >= MAX_DOTS;
+      addButton.disabled = atDotLimit;
+      addButton.title = atDotLimit ? `Limite de ${MAX_DOTS} Dots atteinte pour garder une orbite lisible.` : "";
       const list = document.getElementById("dotsRosterList");
       const fields = document.getElementById("dotEditorFields");
       const empty = document.getElementById("dotEditorEmpty");
@@ -1977,6 +2054,11 @@
     }
 
     async function addNewDot() {
+      if (DOTS_META.length >= MAX_DOTS) {
+        showToast(`La limite de ${MAX_DOTS} Dots est atteinte pour garder l’orbite lisible.`);
+        renderDotsManager();
+        return;
+      }
       if (!await saveCurrentDot()) return;
       const id = "dot_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const dot = normalizeDotDefinition({ id, name: "Nouveau Dot", skills: "Compétences à définir", persona: "Tu apportes un regard distinct, poses les questions utiles et aides à répondre concrètement au sujet." }, DOTS_META.length);
@@ -2044,7 +2126,11 @@
       });
     }
 
+    let sidebarAutoClose = () => {};
+    let cancelSidebarAutoClose = () => {};
+
     function openSessionMenu(btnEl, sessionId) {
+      cancelSidebarAutoClose();
       menuTargetSessionId = sessionId;
       const popover = document.getElementById("sessionMenuPopover");
       const targetItem = appState.decisions_et_alertes.find((d) => d.id === sessionId);
@@ -2061,11 +2147,12 @@
       document.getElementById("sessionMenuPopover").classList.add("hidden");
       document.querySelectorAll(".three-dots-btn").forEach((b) => b.classList.remove("is-active"));
       menuTargetSessionId = null;
+      sidebarAutoClose();
     }
 
     function openShareModalForSession(sessionObj) {
       shareTargetSession = sessionObj;
-      document.getElementById("shareSessionTitleLabel").textContent = sessionObj.title || summarizeMeetingTitle(sessionObj.sujet || "");
+      document.getElementById("shareSessionTitleLabel").textContent = getMeetingTitle(sessionObj.title, sessionObj.sujet || "");
       document.getElementById("shareInviteEmailInput").value = "";
       document.getElementById("sharePermissionSelect").value = "viewer";
       document.getElementById("shareLinkOutput").value = `${window.location.origin}${window.location.pathname}?meeting=${encodeURIComponent(sessionObj.id)}`;
@@ -2104,7 +2191,7 @@
         const { error: err1 } = await supabaseClient.from("dots_shared_meetings").upsert({
           id: shareTargetSession.id,
           owner_id: currentUser.id,
-          title: shareTargetSession.title || summarizeMeetingTitle(shareTargetSession.sujet || ""),
+          title: getMeetingTitle(shareTargetSession.title, shareTargetSession.sujet || ""),
           session_json: shareTargetSession,
           updated_at: new Date().toISOString()
         });
@@ -2135,7 +2222,7 @@
       const filtered = sorted.filter((d) => !filter || normalizeText(d.title || summarizeMeetingTitle(d.sujet || "")).includes(filter) || normalizeText(d.sujet).includes(filter));
       if (filtered.length === 0) { archList.innerHTML = `<p class="text-xs text-slate-500 italic px-1">Aucune séance enregistrée.</p>`; return; }
       filtered.forEach((d) => {
-        const shortTitle = d.title || summarizeMeetingTitle(d.sujet || "");
+        const shortTitle = getMeetingTitle(d.title, d.sujet || "");
         const row = document.createElement("div"); row.className = "history-row group relative p-2.5 rounded-xl bg-[#050811] border border-slate-800 hover:border-sky-500/40 transition flex items-center justify-between gap-2 cursor-pointer";
         const mainClick = document.createElement("div"); mainClick.className = "min-w-0 flex-1 space-y-0.5";
         mainClick.innerHTML = `<div class="flex items-center gap-1.5 min-w-0">${d.pinned ? `<span class="text-[10px] text-amber-400 shrink-0">📌</span>` : ""}<div class="text-xs font-medium text-white truncate"></div></div><div class="text-[10px] text-slate-500">${String(d.date || "").slice(0, 10).replace(/[^0-9-]/g, "")}</div>`;
@@ -2161,7 +2248,7 @@
     document.getElementById("menuRenameSessionBtn").onclick = async () => {
       const target = appState.decisions_et_alertes.find((d) => d.id === menuTargetSessionId); closeSessionMenu();
       if (!target) return;
-      const nextTitle = window.prompt("Nouveau titre :", target.title || summarizeMeetingTitle(target.sujet || ""));
+      const nextTitle = window.prompt("Nouveau titre :", getMeetingTitle(target.title, target.sujet || ""));
       if (nextTitle?.trim()) { target.title = nextTitle.trim(); target.updatedAt = new Date().toISOString(); if (currentSession.sessionId === target.id) currentSession.title = target.title; await saveAppState(true); }
     };
     document.getElementById("menuShareSessionBtn").onclick = () => {
@@ -2182,6 +2269,13 @@
     };
     document.getElementById("closeShareModalBtn").onclick = () => document.getElementById("shareSessionModal").classList.add("hidden");
     document.addEventListener("click", (e) => { const p = document.getElementById("sessionMenuPopover"); if (!p.classList.contains("hidden") && !p.contains(e.target)) closeSessionMenu(); });
+    const autoCloseDetails = [document.getElementById("dotSelectionDetails"), document.getElementById("meetingOptionsDetails")];
+    document.addEventListener("pointerdown", (e) => {
+      autoCloseDetails.forEach((details) => { if (details.open && !details.contains(e.target)) details.open = false; });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") autoCloseDetails.forEach((details) => { details.open = false; });
+    });
 
     const sidebarEl = document.getElementById("studioSidebar"), sidebarBackdrop = document.getElementById("sidebarBackdrop"), tasksModal = document.getElementById("tasksCenterModal");
     let sidebarPinned = false;
@@ -2195,8 +2289,26 @@
     const closeTasksCenterModal = () => tasksModal.classList.add("hidden");
     const goToNewMeetingTheme = () => { activeShareRole = "owner"; activeSharedMeetingId = null; applySharedRolePermissions(); clearAllTimers(); closeSidebar(); closeTasksCenterModal(); currentSession = { sessionId: null, title: "", pinned: false, mission: "", dots: [], durationMinutes: 0, mode: "with_user", currentPhase: 0, transcript: [], missingQuestions: [], finalDecision: "", realWorldCheck: "", deliverable: "", actions: [], failedPhaseNote: null, analysis: null }; document.getElementById("missionInput").value = ""; document.getElementById("debateLogFeed").innerHTML = `<p class="text-xs text-slate-500 italic p-2">Écris ton nouveau thème de réunion ci-dessous.</p>`; document.getElementById("syntheseContainer").innerHTML = `<p class="text-slate-400 italic">La décision apparaîtra ici après le Ndaje.</p>`; document.getElementById("analysisContainer").replaceChildren(); document.getElementById("actionsContainer").innerHTML = `<p class="text-slate-400 italic">Les actions décidées apparaîtront ici.</p>`; document.getElementById("actionPlanContainer").replaceChildren(); document.getElementById("actionPlanDetails").classList.add("hidden"); document.getElementById("actionPlanDetails").open = false; document.getElementById("deliverableContent").textContent = ""; document.getElementById("deliverableBox").classList.add("hidden"); document.querySelector(".deliverable-details").classList.add("hidden"); document.querySelector(".deliverable-details").open = false; document.getElementById("copyDeliverableBtn").classList.add("hidden"); document.getElementById("exportDeliverableDocBtn").classList.add("hidden"); setOutcomeTab("decision"); document.getElementById("chronoLabel").textContent = "Nouvelle réunion"; document.getElementById("missionInput").focus(); };
 
-    let sidebarHoverTimer = 0;
+    let sidebarHoverTimer = 0, sidebarCloseTimer = 0;
+    const sessionMenuPopover = document.getElementById("sessionMenuPopover");
+    cancelSidebarAutoClose = () => {
+      window.clearTimeout(sidebarCloseTimer);
+      sidebarCloseTimer = 0;
+    };
+    const scheduleSidebarAutoClose = () => {
+      cancelSidebarAutoClose();
+      sidebarCloseTimer = window.setTimeout(() => {
+        sidebarCloseTimer = 0;
+        if (!sidebarEl.classList.contains("is-open") ||
+            !window.matchMedia("(min-width: 768px)").matches || sidebarPinned ||
+            sidebarEl.matches(":hover") || !sessionMenuPopover.classList.contains("hidden") ||
+            sessionMenuPopover.matches(":hover")) return;
+        closeSidebar();
+      }, 650);
+    };
+    sidebarAutoClose = scheduleSidebarAutoClose;
     sidebarEl.addEventListener("mouseenter", () => {
+      cancelSidebarAutoClose();
       if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) {
         window.clearTimeout(sidebarHoverTimer);
         sidebarHoverTimer = window.setTimeout(() => { if (sidebarEl.matches(":hover") && !sidebarPinned) openSidebar(); }, 260);
@@ -2204,7 +2316,11 @@
     });
     sidebarEl.addEventListener("mouseleave", () => {
       window.clearTimeout(sidebarHoverTimer); sidebarHoverTimer = 0;
-      if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) closeSidebar();
+      if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) scheduleSidebarAutoClose();
+    });
+    sessionMenuPopover.addEventListener("mouseenter", cancelSidebarAutoClose);
+    sessionMenuPopover.addEventListener("mouseleave", () => {
+      if (sessionMenuPopover.classList.contains("hidden")) scheduleSidebarAutoClose();
     });
     document.getElementById("openSidebarBtnCollapsed").onclick = (e) => { e.stopPropagation(); window.clearTimeout(sidebarHoverTimer); sidebarPinned = true; openSidebar(); };
     document.getElementById("closeSidebarBtn").onclick = (e) => { e.stopPropagation(); closeSidebar(); };
@@ -2214,8 +2330,6 @@
     document.getElementById("navNewMeetingBtn").onclick = goToNewMeetingTheme;
     document.getElementById("quickNewBtnCollapsed").onclick = goToNewMeetingTheme;
     document.getElementById("navTasksModalBtn").onclick = () => { closeSidebar(); openTasksCenterModal(); };
-    document.getElementById("navShareBtn").onclick = openShareCurrentSession;
-    document.getElementById("quickShareBtnCollapsed").onclick = openShareCurrentSession;
     document.getElementById("quickTasksBtnCollapsed").onclick = openTasksCenterModal;
     document.getElementById("closeTasksModalBtn").onclick = closeTasksCenterModal;
     tasksModal.onclick = (e) => { if (e.target === tasksModal) closeTasksCenterModal(); };
@@ -2229,9 +2343,9 @@
       document.getElementById("manualEngTitleInput").value = ""; document.getElementById("manualEngForm").classList.add("hidden");
       prepareEngagementConfirmation([t], "Ajout manuel"); if (pendingProposedEngagements[0]) { pendingProposedEngagements[0].dueDate = d; openConfirmEngModal(); }
     };
-    document.getElementById("closeConfirmEngBtn").onclick = closeConfirmEngModal;
-    document.getElementById("discardAllProposedEngBtn").onclick = closeConfirmEngModal;
-    document.getElementById("confirmSaveProposedEngBtn").onclick = applyConfirmedEngagements;
+    document.getElementById("closeConfirmEngBtn").onclick = () => { closeConfirmEngModal(); void drainPendingSessionRequests(); };
+    document.getElementById("discardAllProposedEngBtn").onclick = () => { closeConfirmEngModal(); void drainPendingSessionRequests(); };
+    document.getElementById("confirmSaveProposedEngBtn").onclick = async () => { await applyConfirmedEngagements(); void drainPendingSessionRequests(); };
 
     function setSettingsTab(tabId) {
       document.querySelectorAll(".settings-pane").forEach((el) => {
@@ -2314,7 +2428,13 @@
     document.getElementById("directReplyInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("sendDirectReplyBtn").click(); } });
     document.getElementById("startReflectiveBtn").onclick = () => launchCommitteeSession({ isReflective: true });
     document.getElementById("startDirectBtn").onclick = () => launchCommitteeSession({ isReflective: false });
-    document.getElementById("resumePhaseBtn").onclick = () => executePhase(currentSession.currentPhase || 1, currentSession.failedPhaseNote || "", true);
+    function resumeCurrentMeeting({ automatic = false } = {}) {
+      if (rateRetryTimer) clearTimeout(rateRetryTimer);
+      rateRetryTimer = null;
+      if (!automatic) rateRetryCount = 0;
+      return executePhase(currentSession.currentPhase || 1, currentSession.failedPhaseNote || "", currentSession.isReflective !== false);
+    }
+    document.getElementById("resumePhaseBtn").onclick = () => resumeCurrentMeeting();
     document.getElementById("submitMissingReplyBtn").onclick = async () => {
       if (activeShareRole === "viewer") { showToast("Mode Observateur : lecture seule."); return; }
       const input = document.getElementById("missingReplyInput");
@@ -2333,8 +2453,9 @@
     };
 
     document.getElementById("sendDirectReplyBtn").onclick = async () => {
-      if (activeShareRole === "viewer" || directQuestionBusy || meetingBusy) return;
+      if (activeShareRole === "viewer") { showToast("Mode Observateur : lecture seule."); return; }
       const input = document.getElementById("directReplyInput"), msg = input.value.trim();
+      if (directQuestionBusy || meetingBusy) { showToast("Une réponse est en cours. Ta question reste dans le champ."); return; }
       if (!msg) { input.focus(); return; }
       const target = document.getElementById("directTargetSelect").value;
       const targets = DOTS_META.filter((d) => selectedDotIds.includes(d.id) && (target === "all" || d.id === target));
@@ -2372,7 +2493,7 @@
       } catch (err) {
         if (!input.value) input.value = msg;
         appendDebateMessage({ speaker: "Système", tag: "Interruption", blocked: true, message: err.message });
-      } finally { directQuestionBusy = false; send.disabled = false; }
+      } finally { directQuestionBusy = false; send.disabled = false; void drainPendingSessionRequests(); }
     };
 
     function openDotsWorkshop() {
@@ -2545,11 +2666,13 @@
         if (f.size > 20 * 1024 * 1024) throw new Error("fichier trop volumineux");
         const parsed = JSON.parse(await f.text()); const st = parsed && (parsed.state || parsed);
         if (!st || (!Array.isArray(st.engagements) && !Array.isArray(st.decisions_et_alertes))) throw new Error("fichier non reconnu");
+        const importedDotRoster = st.dotRoster && Array.isArray(st.dotRoster.dots) ? st.dotRoster : null;
+        const ignoredOversizedDotRoster = Boolean(importedDotRoster && importedDotRoster.dots.length > MAX_DOTS);
         const incoming = {
           engagements: (Array.isArray(st.engagements) ? st.engagements : []).filter((x) => x && typeof x === "object").slice(0, 2000),
           decisions_et_alertes: (Array.isArray(st.decisions_et_alertes) ? st.decisions_et_alertes : []).filter((x) => x && typeof x === "object").slice(0, 2000).map(cleanImportedSession),
           deleted: {},
-          dotRoster: st.dotRoster && Array.isArray(st.dotRoster.dots) ? st.dotRoster : appState.dotRoster
+          dotRoster: ignoredOversizedDotRoster ? appState.dotRoster : importedDotRoster || appState.dotRoster
         };
         const before = appState.engagements.length + appState.decisions_et_alertes.length;
         appState = mergeStates(appState, incoming);
@@ -2557,7 +2680,9 @@
         renderChipsAndNodes();
         await saveAppState(true);
         const added = appState.engagements.length + appState.decisions_et_alertes.length - before;
-        showToast(`Import terminé (fusion) : ${Math.max(added, 0)} élément(s) ajouté(s).`);
+        showToast(ignoredOversizedDotRoster
+          ? `Import terminé, mais la liste de Dots dépasse la limite de ${MAX_DOTS} : elle n’a pas été remplacée.`
+          : `Import terminé (fusion) : ${Math.max(added, 0)} élément(s) ajouté(s).`);
       } catch (err) { showToast("Import impossible : " + err.message); }
     });
 
