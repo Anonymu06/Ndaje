@@ -216,7 +216,7 @@
     }
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
     const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-45),Math.min(width,height)*.42);
-    const inner=outer*.62,spacing=58,labelSpacing=112;
+    const inner=outer*.62,spacing=58,labelSpacing=80;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     const labelCapacity=r=>Math.max(1,Math.floor((2*Math.PI*r)/labelSpacing));
     const innerCapacity=Math.min(capacity(inner),labelCapacity(inner)),outerCapacity=capacity(outer);
@@ -225,7 +225,7 @@
     const outerCount=count-innerCount;
     if(count>capacity(inner)+outerCapacity || outerCount>outerCapacity)return overflowGeometry(count,width);
     const labelsFit=innerCount<=labelCapacity(inner)&&outerCount<=labelCapacity(outer);
-    const showLabels=labelsFit&&width>=420&&height>=390&&outer>=120;
+    const showLabels=labelsFit&&width>=420&&height>=330&&outer>=120;
     return {height,cx:width/2,cy:height/2,showLabels,
       rings:[circle(inner,innerCount),circle(outer,outerCount)]};
   }
