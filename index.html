@@ -2199,7 +2199,7 @@
     sidebarEl.addEventListener("mouseenter", () => {
       if (window.matchMedia("(min-width: 768px)").matches && !sidebarPinned) {
         window.clearTimeout(sidebarHoverTimer);
-        sidebarHoverTimer = window.setTimeout(() => { if (sidebarEl.matches(":hover") && !sidebarPinned) openSidebar(); }, 140);
+        sidebarHoverTimer = window.setTimeout(() => { if (sidebarEl.matches(":hover") && !sidebarPinned) openSidebar(); }, 260);
       }
     });
     sidebarEl.addEventListener("mouseleave", () => {
