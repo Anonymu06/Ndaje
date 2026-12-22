@@ -171,7 +171,7 @@
   }
   const geometryCache=new Map();
   function overflowGeometry(count,width) {
-    const cacheKey=count+":"+width+":"+(boundedHeight||"auto");if(geometryCache.has(cacheKey))return geometryCache.get(cacheKey);
+    const cacheKey=count+":"+width;if(geometryCache.has(cacheKey))return geometryCache.get(cacheKey);
     const compact=width<380,rx=Math.max(42,width/2-(compact?42:58)),spacing=Math.min(compact?87:120,rx*1.4);
     const gapX=spacing+12,gapY=spacing+6,minX=compact?65:94,minY=compact?75:88;
     let height=Math.max(340,Math.min(440,Math.round(width*.65))),rings=[];
