@@ -215,7 +215,7 @@
       ]};
     }
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
-    const outer=Math.min(200,Math.max(42,width/2-54),Math.max(42,height/2-36),Math.min(width,height)*.41*1.02);
+    const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-52),Math.min(width,height)*.41*1.02);
     const inner=outer*.62,spacing=58;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     if(count>7) {
@@ -223,7 +223,7 @@
       let innerCount=Math.ceil(count/2),outerCount=count-innerCount;
       if(innerCount>innerCapacity){innerCount=innerCapacity;outerCount=count-innerCount;}
       if(inner<48 || outerCount>outerCapacity)return overflowGeometry(count,width);
-      return {height,cx:width/2,cy:height/2,showLabels:width>=512&&height>=524&&outer>=196&&inner>=98,
+      return {height,cx:width/2,cy:height/2,showLabels:width>=480&&height>=450&&outer>=180&&inner>=108,
         rings:[circle(inner,innerCount),circle(outer,outerCount)]};
     }
     const showLabels=count<=5?outer>=88:count===6?outer>=124:outer>=132;
