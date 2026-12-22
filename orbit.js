@@ -197,7 +197,7 @@
     const boundedHeight=Number.isFinite(availableHeight)&&availableHeight>0?Math.round(availableHeight):null;
     const compact=width<380 || Boolean(boundedHeight&&boundedHeight<310);
     const heightLimitedOuter=boundedHeight?Math.max(42,(boundedHeight-88)/2):160;
-    const widthLimitedOuter=Math.max(42,width/2-76);
+    const widthLimitedOuter=Math.max(42,width/2-82);
     const outer=Math.min(160,heightLimitedOuter,widthLimitedOuter);
     const inner=outer*.58,spacing=compact?52:60;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
