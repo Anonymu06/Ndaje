@@ -71,7 +71,8 @@ begin
     raise exception 'owner_id est immuable';
   end if;
   return new;
-end $;
+end;
+$;
 revoke all on function public.dots_lock_owner() from public, anon, authenticated;
 
 drop trigger if exists dots_lock_owner on public.dots_shared_meetings;
