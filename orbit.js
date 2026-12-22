@@ -231,7 +231,7 @@
       observer.observe(stage);
     }
     const rect=stage.getBoundingClientRect(),width=Math.round(rect.width)||500;
-    const desktop=!!root.matchMedia?.("(min-width: 1280px)").matches;
+    const desktop=!!root.matchMedia?.("(min-width: 1200px)").matches;
     const availableHeight=desktop?Math.round(stage.clientHeight||rect.height):null;
     lastWidth=width;lastHeight=Math.round(rect.height);
     const g=geometry(dots.length,width,availableHeight);
