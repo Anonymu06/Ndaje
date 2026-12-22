@@ -22,7 +22,7 @@ supabase_setup.sql
 4. Active la confirmation d'email dans Supabase Auth (le partage se base sur l'email du compte).
 
 ## Mettre à jour une installation existante
-Le cache PWA utilise la version `ndaje-pwa-v6`. Si une ancienne version reste affichée après la mise à jour, ferme puis rouvre l’application.
+Le cache PWA utilise la version `ndaje-pwa-v18`. Si une ancienne version reste affichée après la mise à jour, ferme puis rouvre l’application.
 
 ## Personnalité visuelle
 L’identité de Ndaje utilise un emblème robot/orbite, des avatars distincts pour les Dots et une interface sombre aux accents cyan et violets.
