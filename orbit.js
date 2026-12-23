@@ -215,7 +215,9 @@
       ]};
     }
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
-    const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-26),Math.min(width,height)*.42);
+    const showRoster=count>7,rosterWidth=showRoster?Math.max(132,Math.min(180,width*.28)):0;
+    const railLimit=showRoster?Math.max(42,(width-rosterWidth-28)/2):200;
+    const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-26),Math.min(width,height)*.42,railLimit);
     const inner=outer*.62,spacing=58,labelSpacing=70;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     const labelCapacity=r=>Math.max(1,Math.floor((2*Math.PI*r)/labelSpacing));
@@ -225,8 +227,10 @@
     const outerCount=count-innerCount;
     if(count>capacity(inner)+outerCapacity || outerCount>outerCapacity)return overflowGeometry(count,width);
     const labelsFit=innerCount<=labelCapacity(inner)&&outerCount<=labelCapacity(outer);
-    const showLabels=labelsFit&&width>=420&&height>=280&&outer>=110;
-    return {height,cx:width/2,cy:height/2,showLabels,
+    const showLabels=!showRoster&&labelsFit&&width>=420&&height>=280&&outer>=110;
+    const cx=showRoster?12+outer:width/2;
+    return {height,cx,cy:height/2,showLabels,showRoster,
+      rosterLeft:showRoster?cx+outer+14:0,
       rings:[circle(inner,innerCount),circle(outer,outerCount)]};
   }
   let openSeat=null,lastData=null,lastWidth=0,lastHeight=0,observer=null,frame=0,lastTime=0,angleInner=0,angleOuter=0,motionElapsed=0,userPaused=false,alertCount=0;
@@ -283,7 +287,7 @@
     pill.id="blockingCountPill";pill.setAttribute("aria-live","polite");
     const count=dots.length?alertCount:0;
     pill.dataset.count=String(count);pill.textContent=count+" alerte"+(count>1?"s":"");
-    core.append(title,pill);layer.appendChild(core);
+    core.append(title,pill);if(g.showRoster){core.style.left=g.cx+"px";core.style.top=g.cy+"px";}layer.appendChild(core);
     const seats=new Map(), movers=[];
     let idx=0;
     for(let ri=0;ri<g.rings.length && idx<orbitDots.length;ri++){
@@ -305,10 +309,27 @@
         b.onclick=()=>{openSeat=openSeat===d.id?null:d.id;updatePanel();};
       }
     }
+    if(g.showRoster){
+      const roster=el("div","orbit-roster");roster.setAttribute("role","list");roster.setAttribute("aria-label","Participants du Ndaje");
+      roster.style.position="absolute";roster.style.left=g.rosterLeft+"px";roster.style.right="8px";roster.style.top="8px";roster.style.bottom="38px";
+      roster.style.display="grid";roster.style.gridTemplateRows="repeat("+orbitDots.length+",minmax(0,1fr))";roster.style.gap="2px";roster.style.zIndex="8";roster.style.pointerEvents="none";
+      orbitDots.forEach((d)=>{
+        const item=el("div","orbit-roster-item");item.setAttribute("role","listitem");
+        item.style.display="flex";item.style.alignItems="center";item.style.minWidth="0";item.style.gap="6px";item.style.padding="1px 6px";
+        item.style.border="1px solid #35445c";item.style.borderRadius="8px";item.style.background="rgba(8,14,24,.84)";item.style.color="#edf2fc";
+        item.style.font="650 10.5px/1.1 Inter,system-ui,sans-serif";item.style.whiteSpace="nowrap";
+        const mark=makeIcon(d);mark.style.width="16px";mark.style.height="16px";mark.style.flex="0 0 16px";mark.style.borderRadius="50%";mark.style.font="750 8px/1 Inter,system-ui,sans-serif";mark.style.boxShadow="none";
+        const iconSvg=mark.querySelector("svg");if(iconSvg){iconSvg.style.width="12px";iconSvg.style.height="12px";}
+        const name=el("span","orbit-roster-name",d.name);name.style.minWidth="0";name.style.overflow="hidden";name.style.textOverflow="ellipsis";
+        item.append(mark,name);roster.appendChild(item);
+        const badge=seats.get(d.id)?.querySelector(".orbit-name");if(badge){badge.style.setProperty("opacity","0","important");badge.style.setProperty("visibility","hidden","important");}
+      });
+      layer.appendChild(roster);
+    }
     if(!dots.length)layer.appendChild(el("p","orbit-empty","Aucun Dot convoqué"));
     stage.querySelectorAll(".orbit-pagination,.orbit-motion").forEach(n=>n.remove());
     const motion=dots.length?el("button","orbit-motion"):null;
-    if(motion){motion.type="button";motion.onclick=()=>{userPaused=!userPaused;sync();};stage.appendChild(motion);}
+    if(motion){motion.type="button";motion.onclick=()=>{userPaused=!userPaused;sync();};if(g.showRoster){motion.style.setProperty("left",g.rosterLeft+"px","important");motion.style.setProperty("right","8px","important");motion.style.setProperty("bottom","5px","important");motion.style.setProperty("margin","0","important");motion.style.zIndex="9";}stage.appendChild(motion);}
     liveSeats=seats;
     let activeConnection=null,connectionLine=null;
     const labelMetrics=new Map(),lastLabelDirection=new Map(),lastLabelOffsets=new Map();
