@@ -230,7 +230,7 @@
     const outerCount=count-innerCount;
     if(count>capacity(inner)+outerCapacity || outerCount>outerCapacity)return overflowGeometry(count,width);
     const labelsFit=innerCount<=labelCapacity(inner)&&outerCount<=labelCapacity(outer);
-    const showLabels=!showRoster&&labelsFit&&width>=420&&height>=280&&outer>=110;
+    const showLabels=false; // Les noms suivent le Dot, sans recalculer leur position pendant l'orbite.
     const cx=showRoster?rosterInset+orbitWidth/2:width/2;
     return {height,cx,cy:height/2,showLabels,showRoster,seatSize,
       rosterLeft:showRoster?width-rosterInset-rosterWidth:0,
