@@ -215,10 +215,13 @@
       ]};
     }
     const height=boundedHeight||Math.max(300,Math.min(520,Math.round(width*.96)));
-    const showRoster=count>7,rosterWidth=showRoster?Math.max(132,Math.min(180,width*.28)):0;
-    const railLimit=showRoster?Math.max(42,(width-rosterWidth-28)/2):200;
+    const showRoster=count>7,rosterWidth=showRoster?Math.max(140,Math.min(180,width*.33)):0;
+    const rosterInset=8,rosterGap=12;
+    const seatSize=showRoster?(width>=420?48:width>=380?40:32):48;
+    const orbitWidth=showRoster?Math.max(90,width-rosterWidth-2*rosterInset-rosterGap):width;
+    const railLimit=showRoster?Math.max(42,orbitWidth/2-seatSize/2):200;
     const outer=Math.min(200,Math.max(42,width/2-58),Math.max(42,height/2-26),Math.min(width,height)*.42,railLimit);
-    const inner=outer*.62,spacing=58,labelSpacing=70;
+    const inner=outer*.62,spacing=showRoster?seatSize+2:58,labelSpacing=70;
     const capacity=r=>Math.max(1,Math.floor(Math.PI/Math.asin(Math.min(1,spacing/(2*r)))));
     const labelCapacity=r=>Math.max(1,Math.floor((2*Math.PI*r)/labelSpacing));
     const innerCapacity=Math.min(capacity(inner),labelCapacity(inner)),outerCapacity=capacity(outer);
@@ -228,9 +231,9 @@
     if(count>capacity(inner)+outerCapacity || outerCount>outerCapacity)return overflowGeometry(count,width);
     const labelsFit=innerCount<=labelCapacity(inner)&&outerCount<=labelCapacity(outer);
     const showLabels=!showRoster&&labelsFit&&width>=420&&height>=280&&outer>=110;
-    const cx=showRoster?12+outer:width/2;
-    return {height,cx,cy:height/2,showLabels,showRoster,
-      rosterLeft:showRoster?cx+outer+14:0,
+    const cx=showRoster?rosterInset+orbitWidth/2:width/2;
+    return {height,cx,cy:height/2,showLabels,showRoster,seatSize,
+      rosterLeft:showRoster?width-rosterInset-rosterWidth:0,
       rings:[circle(inner,innerCount),circle(outer,outerCount)]};
   }
   let openSeat=null,lastData=null,lastWidth=0,lastHeight=0,observer=null,frame=0,lastTime=0,angleInner=0,angleOuter=0,motionElapsed=0,userPaused=false,alertCount=0;
@@ -304,6 +307,12 @@
         const stateLabel=st.speaking?" en train de parler":st.listening?" écoute la réponse":"";
         b.setAttribute("aria-label","Actions pour "+d.name+stateLabel+", "+(d.skills||d.role||""));
         b.title=d.name+" · "+(d.skills||d.role||"");b.append(makeIcon(d),el("span","orbit-name",d.name));
+        if(g.showRoster){
+          const size=g.seatSize+"px",mark=b.querySelector(".orbit-mark");
+          b.style.width=size;b.style.minHeight=size;b.style.height=size;b.style.gap="0";
+          if(mark){mark.style.width=size;mark.style.height=size;mark.style.flex="0 0 "+size;mark.style.borderRadius="50%";
+            const svg=mark.querySelector("svg");if(svg){svg.style.width="calc("+size+" - 6px)";svg.style.height="calc("+size+" - 6px)";}}
+        }
         const offset=j/n+ringPhase,direction=1;
         movers.push({b,r,offset,direction,ringIndex:ri,id:d.id});seats.set(d.id,b);layer.appendChild(b);
         b.onclick=()=>{openSeat=openSeat===d.id?null:d.id;updatePanel();};
