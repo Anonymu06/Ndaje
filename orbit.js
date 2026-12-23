@@ -327,7 +327,7 @@
         item.style.display="flex";item.style.alignItems="center";item.style.minWidth="0";item.style.gap="6px";item.style.padding="1px 6px";
         item.style.border="1px solid #35445c";item.style.borderRadius="8px";item.style.background="rgba(8,14,24,.84)";item.style.color="#edf2fc";
         item.style.font="650 10.5px/1.1 Inter,system-ui,sans-serif";item.style.whiteSpace="nowrap";
-        const mark=makeIcon(d);mark.style.width="16px";mark.style.height="16px";mark.style.flex="0 0 16px";mark.style.borderRadius="50%";mark.style.font="750 8px/1 Inter,system-ui,sans-serif";mark.style.boxShadow="none";
+        const mark=makeIcon(d);mark.classList.remove("orbit-badge");mark.style.width="16px";mark.style.height="16px";mark.style.flex="0 0 16px";mark.style.borderRadius="50%";mark.style.background="linear-gradient(145deg,var(--badge-start),var(--badge-end))";mark.style.color="#fff";mark.style.border="1px solid rgba(255,255,255,.16)";mark.style.font="750 8px/1 Inter,system-ui,sans-serif";mark.style.boxShadow="none";
         const iconSvg=mark.querySelector("svg");if(iconSvg){iconSvg.style.width="12px";iconSvg.style.height="12px";}
         const name=el("span","orbit-roster-name",d.name);name.style.minWidth="0";name.style.overflow="hidden";name.style.textOverflow="ellipsis";
         item.append(mark,name);roster.appendChild(item);
