@@ -264,7 +264,7 @@
     const primaryCount=orbitDots.filter(d=>Number(d?.ring)!==2).length;
     const g=geometry(orbitDots.length,width,availableHeight,desktop,primaryCount);
     if(openSeat && !dots.some(d=>d.id===openSeat))openSeat=null;
-    layer.replaceChildren();layer.classList.toggle("orbit-dense",!g.showLabels);layer.style.height=g.height+"px";
+    layer.replaceChildren();layer.classList.toggle("orbit-dense",Boolean(g.showRoster));layer.style.height=g.height+"px";
     const art=svgEl("svg",{viewBox:"0 0 "+width+" "+g.height,class:"orbit-lines","aria-hidden":"true"});
     g.rings.forEach((r,i)=>{
       if(!r.capacity)return;
